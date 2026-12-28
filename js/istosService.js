@@ -1,186 +1,228 @@
 // Import everything from your firebase.js wrapper
-import { 
-  auth, 
-  db, 
-  storage, 
-  doc, 
-  setDoc, 
-  ref, 
-  uploadBytes, 
+import {
+  auth,
+  db,
+  storage,
+  doc,
+  setDoc,
+  ref,
+  uploadBytes,
   getDownloadURL,
-  serverTimestamp
+  serverTimestamp,
 } from "./firebase.js";
 
-// --- Helper: decode JWT payload for debugging ---
-function decodeToken(token) {
-  try {
-    const parts = token.split(".");
-    const payload = JSON.parse(atob(parts[1]));
-    console.log("Decoded token payload:", payload);
-    return payload;
-  } catch (err) {
-    console.error("Failed to decode token:", err);
-    return null;
-  }
-}
+/* ------------------------------------------------------------------ */
+/*  Small utilities                                                    */
+/* ------------------------------------------------------------------ */
 
-// --- Helper: log ID token for debugging ---
-async function logAuthToken() {
-  if (!auth.currentUser) {
-    console.error("No user is signed in!");
-    return null;
-  }
-  try {
-    const token = await auth.currentUser.getIdToken(/* forceRefresh */ true);
-    console.log("Firebase ID Token:", token);
-    decodeToken(token);
-    return token;
-  } catch (err) {
-    console.error("Failed to fetch ID token:", err);
-    return null;
-  }
-}
+const byId = (id) => document.getElementById(id);
+const trimmedValue = (id) => byId(id)?.value?.trim() ?? "";
 
-// --- Helper: get serial number (handles dropdown + new input) ---
-function getSerialNumber() {
-  // Check dropdown first
-  const serialDropdown = document.getElementById("serialDropdown");
-  const newSerialInput = document.getElementById("newSerialInput");
-  
-  if (!serialDropdown) {
-    console.error("Serial dropdown not found");
-    return null;
-  }
+/* ------------------------------------------------------------------ */
+/*  Form field readers                                                 */
+/* ------------------------------------------------------------------ */
 
-  const dropdownValue = serialDropdown.value.trim();
-  
-  // If "new serial" selected, use the text input
-  if (dropdownValue === "__new") {
-    if (!newSerialInput || !newSerialInput.value.trim()) {
-      throw new Error("Please enter a new serial number.");
-    }
-    return newSerialInput.value.trim();
-  }
-  
-  // Otherwise use dropdown value
-  if (!dropdownValue) {
-    throw new Error("Please select a serial number.");
-  }
-  
-  return dropdownValue;
-}
-
-// --- Helper: get equipment name ---
 function getEquipmentName() {
-  const equipmentSelect = document.getElementById("equipmentName");
-  if (!equipmentSelect) {
-    console.error("Equipment dropdown not found");
-    return null;
-  }
-  const value = equipmentSelect.value.trim();
-  if (!value) {
-    throw new Error("Please select equipment.");
-  }
+  const select = byId("equipmentName");
+  if (!select) throw new Error("Equipment dropdown not found.");
+
+  const value = select.value.trim();
+  if (!value) throw new Error("Please select equipment.");
   return value;
 }
 
-// --- Helper: upload photos to Firebase Storage ---
-// --- FIXED: Verbose photo upload with debugging ---
-async function uploadPhotos(equipmentName, serial, visitId, files) {
-  console.log("🖼️ Uploading photos:", files?.length || 0, "files");
-  
-  if (!files?.length) {
-    console.log("⚠️ No files to upload");
-    return [];
+function getEquipmentDetails() {
+  const modelDropdown = byId("equipmentModel");
+  const oemInput = byId("equipmentOEM");
+
+  if (!modelDropdown || !oemInput) {
+    throw new Error("Equipment model or OEM field is missing.");
   }
 
+  const equipmentModel = modelDropdown.value.trim();
+  const equipmentOEM = oemInput.value.trim();
+
+  if (!equipmentModel) throw new Error("Please select an equipment model.");
+  if (!equipmentOEM) throw new Error("Manufacturer / OEM is not available.");
+
+  return { equipmentModel, equipmentOEM };
+}
+
+function getSerialNumber() {
+  const serialDropdown = byId("serialDropdown");
+  const newSerialInput = byId("newSerialInput");
+
+  if (!serialDropdown) throw new Error("Serial dropdown not found.");
+
+  const dropdownValue = serialDropdown.value.trim();
+
+  if (dropdownValue === "__new") {
+    const newSerial = newSerialInput?.value.trim();
+    if (!newSerial) throw new Error("Please enter a new serial number.");
+    return newSerial;
+  }
+
+  if (!dropdownValue) throw new Error("Please select a serial number.");
+  return dropdownValue;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Photo upload                                                       */
+/* ------------------------------------------------------------------ */
+
+async function uploadPhotos(equipmentName, serial, visitId, files) {
+  const fileList = Array.from(files || []);
+  if (!fileList.length) return [];
+
   const urls = [];
-  for (let i = 0; i < files.length; i++) {
-    const file = files[i];
-    console.log(`📁 Uploading file ${i + 1}/${files.length}:`, file.name, file.size, "bytes");
-    
+  const failures = [];
+
+  for (const [index, file] of fileList.entries()) {
     const safeName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
     const path = `service-photos/${equipmentName}/${serial}/${visitId}/${safeName}`;
     const storageRef = ref(storage, path);
 
     const metadata = {
-      contentType: file.type || 'image/jpeg',
+      contentType: file.type || "image/jpeg",
       customMetadata: {
         engineerId: auth.currentUser.uid,
         equipmentName,
         serial,
         visitId,
-        uploadedAt: new Date().toISOString()
-      }
+        uploadedAt: new Date().toISOString(),
+      },
     };
 
     try {
-      console.log(`🔄 Uploading to path: ${path}`);
-      const snapshot = await uploadBytes(storageRef, file, metadata);
-      console.log("✅ Upload snapshot:", snapshot);
-      
-      const url = await getDownloadURL(storageRef);
-      console.log("🔗 Download URL:", url);
-      urls.push(url);
+      console.log(`Uploading ${index + 1}/${fileList.length}: ${path}`);
+      await uploadBytes(storageRef, file, metadata);
+      urls.push(await getDownloadURL(storageRef));
     } catch (err) {
-      console.error(`❌ Failed to upload ${file.name}:`, err);
-      // Continue with other files
+      console.error(`Failed to upload ${file.name}:`, err);
+      failures.push(file.name);
     }
   }
-  
-  console.log("📊 Upload complete. Final URLs:", urls);
+
+  if (failures.length) {
+    throw new Error(
+      `Visit saved, but ${failures.length} photo(s) failed to upload: ${failures.join(", ")}`
+    );
+  }
+
   return urls;
 }
 
-// --- Helper: save service visit to Firestore ---
+/* ------------------------------------------------------------------ */
+/*  Firestore save                                                     */
+/* ------------------------------------------------------------------ */
+
 async function saveServiceVisit(formData) {
-  if (!auth.currentUser) {
-    throw new Error("User must be signed in.");
-  }
+  if (!auth.currentUser) throw new Error("User must be signed in.");
 
-  await logAuthToken();
-
-  const visitId = `visit-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  const visitId = `visit-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
   const photoUrls = await uploadPhotos(
-    formData.equipmentName, 
-    formData.serial, 
-    visitId, 
+    formData.equipmentName,
+    formData.serial,
+    visitId,
     formData.files
   );
 
   const visitDoc = {
     equipmentName: formData.equipmentName,
+    equipmentModel: formData.equipmentModel,
+    equipmentOEM: formData.equipmentOEM,
     instrumentSerial: formData.serial,
+
+    hospitalName: formData.hospitalName,
+
     diagnostics: formData.diagnostics,
     actionsTaken: formData.actionsTaken,
+
     engineerName: formData.engineerName,
     engineerId: auth.currentUser.uid,
+
+    visitDateTime: formData.visitDateTime,
     photos: photoUrls,
-    createdAt: serverTimestamp()
+    createdAt: serverTimestamp(),
   };
 
   await setDoc(doc(db, "serviceVisits", visitId), visitDoc);
   return visitId;
 }
 
-// --- Public initializer: attach form logic ---
+/* ------------------------------------------------------------------ */
+/*  Form reset                                                         */
+/* ------------------------------------------------------------------ */
+
+function resetFormState(form, photosPreview) {
+  form.reset();
+
+  const modelDropdown = byId("equipmentModel");
+  if (modelDropdown) {
+    modelDropdown.innerHTML = '<option value="">Select Equipment First</option>';
+    modelDropdown.disabled = true;
+  }
+
+  const oemInput = byId("equipmentOEM");
+  if (oemInput) oemInput.value = "";
+
+  const serialDropdown = byId("serialDropdown");
+  if (serialDropdown) {
+    serialDropdown.innerHTML = '<option value="">Select Serial Number</option>';
+  }
+
+  const newSerialWrapper = byId("newSerialWrapper");
+  if (newSerialWrapper) newSerialWrapper.style.display = "none";
+
+  const newSerialInput = byId("newSerialInput");
+  if (newSerialInput) {
+    newSerialInput.value = "";
+    newSerialInput.required = false;
+  }
+
+  const engineerField = byId("engineerName");
+  if (engineerField) {
+    engineerField.value =
+      auth.currentUser?.displayName ||
+      auth.currentUser?.email?.split("@")[0] ||
+      "";
+  }
+
+  const dateField = byId("visitDateTime");
+  if (dateField) dateField.value = new Date().toLocaleString();
+
+  if (photosPreview) photosPreview.innerHTML = "";
+}
+
+/* ------------------------------------------------------------------ */
+/*  Public initializer                                                 */
+/* ------------------------------------------------------------------ */
+
 export function initServiceForm() {
-  const form = document.getElementById("serviceVisitForm");
+  const form = byId("serviceVisitForm");
   if (!form) {
     console.warn("Service Visit Form not found.");
     return;
   }
 
-  // Photo preview
-  const photosInput = document.getElementById("photosInput");
-  const photosPreview = document.getElementById("photosPreview");
-  
+  const photosInput = byId("photosInput");
+  const photosPreview = byId("photosPreview");
+
+  // Keep track of generated object URLs so they can be revoked
+  let previewUrls = [];
+
   if (photosInput && photosPreview) {
     photosInput.addEventListener("change", (e) => {
+      previewUrls.forEach((url) => URL.revokeObjectURL(url));
+      previewUrls = [];
       photosPreview.innerHTML = "";
-      Array.from(e.target.files).forEach(file => {
+
+      Array.from(e.target.files).forEach((file) => {
+        const objectUrl = URL.createObjectURL(file);
+        previewUrls.push(objectUrl);
+
         const img = document.createElement("img");
-        img.src = URL.createObjectURL(file);
+        img.src = objectUrl;
         img.className = "photo-gallery img";
         photosPreview.appendChild(img);
       });
@@ -189,43 +231,59 @@ export function initServiceForm() {
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    
-    try {
-      // Safely extract form data
-      const equipmentName = getEquipmentName();
-      const serial = getSerialNumber();
-      const diagnostics = document.getElementById("diagnostics")?.value?.trim() || "";
-      const actionsTaken = document.getElementById("actionsTaken")?.value?.trim() || "";
-      const engineerName = document.getElementById("engineerName")?.value?.trim() || "";
-      const files = document.getElementById("photosInput")?.files || [];
 
-      if (!actionsTaken) {
-        alert("Actions taken is required.");
-        return;
-      }
+    const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+
+    try {
+      // Equipment
+      const equipmentName = getEquipmentName();
+      const { equipmentModel, equipmentOEM } = getEquipmentDetails();
+      const serial = getSerialNumber();
+
+      // Customer and visit
+      const hospitalName = trimmedValue("hospitalName");
+      const visitDateTime = trimmedValue("visitDateTime");
+
+      if (!hospitalName) throw new Error("Please enter the hospital name.");
+
+      // Service details
+      const diagnostics = trimmedValue("diagnostics");
+      const actionsTaken = trimmedValue("actionsTaken");
+
+      if (!actionsTaken) throw new Error("Actions taken is required.");
+
+      const engineerName = trimmedValue("engineerName");
+      const files = byId("photosInput")?.files ?? [];
 
       const formData = {
         equipmentName,
+        equipmentModel,
+        equipmentOEM,
+        hospitalName,
         serial,
         diagnostics,
         actionsTaken,
         engineerName,
-        files
+        visitDateTime,
+        files,
       };
 
       console.log("Saving service visit:", formData);
 
       const visitId = await saveServiceVisit(formData);
-      
+
       alert(`✅ Service visit ${visitId.slice(-8)} saved successfully!`);
-      
-      // Reset form
-      form.reset();
-      photosPreview.innerHTML = "";
-      
+
+      resetFormState(form, photosPreview);
+
+      previewUrls.forEach((url) => URL.revokeObjectURL(url));
+      previewUrls = [];
     } catch (err) {
       console.error("Error saving visit:", err);
       alert(`❌ Error: ${err.message}`);
+    } finally {
+      if (submitButton) submitButton.disabled = false;
     }
   });
 

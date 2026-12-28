@@ -463,57 +463,54 @@ button:disabled {
     <div class="container">
   <h2><img src="../images/istosmini.png" alt="ISTOS Logo" style="width:28px; height:28px; vertical-align:middle; margin-right:8px;" />Log Service Visit</h2>
       
-      <!-- SERVICE FORM -->
-      <form id="serviceVisitForm">
-        <!-- Equipment Name -->
-        <select id="equipmentName" name="equipmentName" required>
-          <option value="">Select Equipment</option>
-          <option>Auto Formalin Preparation & Dispensing system</option>
-          <option>Automated cassette printer</option>
-          <option>Automated slide labeller</option>
-          <option>Automated Slide Stainer</option>
-          <option>Bone cutter</option>
-          <option>Carousel Tissue Processor</option>
-          <option>Cassette Printer</option>
-          <option>Cooling Plate</option>
-          <option>Coverslipper</option>
-          <option>Cryoplate</option>
-          <option>Cryostat</option>
-          <option>Cytocentrifuge</option>
-          <option>Diamond Bone Band Saw</option>
-          <option>Embedding system</option>
-          <option>Enclosed Tissue Processor</option>
-          <option>Formaldehyde Meter</option>
-          <option>Grossing Camera</option>
-          <option>Grossing Imaging camera</option>
-          <option>Image Processor for Histrology laboratory</option>
-          <option>LabGross</option>
-          <option>Laser Cassette Printer</option>
-          <option>Manual slide stainer</option>
-          <option>Manual Stainer</option>
-          <option>Microscope</option>
-          <option>Microtome</option>
-          <option>Portable Cryostat</option>
-          <option>Procycler Solvent Recyclling System</option>
-          <option>Programmable Vibrotome</option>
-          <option>Propath Macrophotography</option>
-          <option>Reagent Recycler</option>
-          <option>Slide Dryer</option>
-          <option>Slide Drying table</option>
-          <option>Slide Labeller</option>
-          <option>Slide Stainer</option>
-          <option>Specimen storage cabinet</option>
-          <option>Spin Tissue Processor</option>
-          <option>Storage Cabinet</option>
-          <option>Stretching Drying Table</option>
-          <option>Tissue Embedding Center</option>
-          <option>Tissue Flotation Bath</option>
-          <option>Tissue flotation bath with dryer</option>
-          <option>Tissue processor</option>
-          <option>Tissue Water Bath</option>
-          <option>Water bath</option>
-          <option>Xylene Pump</option>
-        </select>
+<!-- EQUIPMENT IDENTIFICATION SECTION -->
+<div class="equipment-identification">
+
+  <h3>🔬 Equipment Identification</h3>
+
+  <!-- Equipment Name -->
+  <div class="form-group">
+    <label for="equipmentName">Equipment Name *</label>
+
+    <select
+      id="equipmentName"
+      name="equipmentName"
+      required
+    >
+      <option value="">Select Equipment</option>
+    </select>
+  </div>
+
+  <!-- Equipment Model -->
+  <div class="form-group">
+    <label for="equipmentModel">Equipment Model *</label>
+
+    <select
+      id="equipmentModel"
+      name="equipmentModel"
+      required
+      disabled
+    >
+      <option value="">Select Equipment First</option>
+    </select>
+  </div>
+
+  <!-- Manufacturer / OEM -->
+  <div class="form-group">
+    <label for="equipmentOEM">Manufacturer / OEM</label>
+
+    <input
+      type="text"
+      id="equipmentOEM"
+      name="equipmentOEM"
+      placeholder="Automatically populated"
+      readonly
+    />
+  </div>
+
+</div>
+
+      
        
         <input 
           id="hospitalName" 
@@ -1009,6 +1006,233 @@ button:disabled {
     }
   }
 
+
+  // ISTOS MEDICAL EQUIPMENT MASTER
+
+const equipmentMaster = {
+
+  "Grossing Station": {
+    models: ["LABGROSS"],
+    oem: "Fillet Engineering Services"
+  },
+
+  "Tissue Embedding Centre": {
+    models: ["ES 1060"],
+    oem: "ISTOS MEDICAL"
+  },
+
+  "Tissue Flotation Bath": {
+    models: ["TFB 1100", "TFB 1300"],
+    oem: "ISTOS MEDICAL"
+  },
+
+  "Slide Drying Table": {
+    models: ["SDT 1300"],
+    oem: "ISTOS MEDICAL"
+  },
+
+  "Cryostat": {
+    models: ["650+", "750+"],
+    oem: "ISTOS MEDICAL"
+  },
+
+  "Bone Band Saw": {
+    models: ["DB220"],
+    oem: "ISTOS MEDICAL"
+  },
+
+  "Diamond Band Saw": {
+    models: ["EXAKT"],
+    oem: "EXAKT"
+  },
+
+  "Meat and Bone Band Saw": {
+    models: ["ADE Robusta"],
+    oem: "ROBUSTA"
+  },
+
+  "Tissue Processors": {
+    models: [
+      "TP 300",
+      "ETP",
+      "EFTP",
+      "ETP Plus",
+      "EFTP Plus"
+    ],
+    oem: "INTELSINT"
+  },
+
+  "Autostainer with Coverslipper": {
+    models: ["CVR"],
+    oem: "INTELSINT"
+  },
+
+  "Automated Slide Stainer": {
+    models: ["AUS2"],
+    oem: "INTELSINT"
+  },
+
+  "Microtomes": {
+    models: [
+      "pfm Rotary 3004 M",
+      "pfm Rotary 3005 E",
+      "pfm Rotary 3006 EM"
+    ],
+    oem: "PFM Medical"
+  },
+
+  "pfm Waterbath": {
+    models: ["1000"],
+    oem: "PFM Medical"
+  },
+
+  "pfm Paraffin Remover": {
+    models: ["CTS 500"],
+    oem: "PFM Medical"
+  },
+
+  "pfm Stretching Table": {
+    models: ["1100"],
+    oem: "PFM Medical"
+  },
+
+  "Solvent Recycling System": {
+    models: ["miniprocycler"],
+    oem: "BR Instruments"
+  },
+
+  "BenchTop Portable Cryostat": {
+    models: ["2212 Starlet"],
+    oem: "BRIGHT Instruments"
+  },
+
+  "Laser Printer Cassette": {
+    models: ["LPC Patholab"],
+    oem: "PATHOLAB"
+  },
+
+  "Laser Printer Slide": {
+    models: ["LPS Patholab"],
+    oem: "PATHOLAB"
+  },
+
+  "FORMADOSE": {
+    models: ["FMD4013"],
+    oem: "ULS"
+  },
+
+  "Formaldemeter htV": {
+    models: ["Formaldemeter 400"],
+    oem: "PPM Technology"
+  },
+
+  "Digital Pathology Scanner": {
+    models: ["Glissando 20SL"],
+    oem: "Objective Imaging"
+  },
+
+  "Automatic Slide Labelling": {
+    models: ["SlideBel Duo"],
+    oem: "RUSHABH"
+  },
+
+  "Pro Cyt Centrifuge": {
+    models: ["PrO-Cyt Centurion"],
+    oem: "CENTURION"
+  }
+
+};
+
+  function initializeEquipmentDropdowns() {
+
+  const equipmentDropdown =
+    document.getElementById("equipmentName");
+
+  const modelDropdown =
+    document.getElementById("equipmentModel");
+
+  const oemInput =
+    document.getElementById("equipmentOEM");
+
+  if (!equipmentDropdown || !modelDropdown || !oemInput) {
+    console.error("Equipment identification fields missing");
+    return;
+  }
+
+  // Populate Equipment Dropdown
+  equipmentDropdown.innerHTML =
+    '<option value="">Select Equipment</option>';
+
+  Object.keys(equipmentMaster)
+    .sort()
+    .forEach(equipment => {
+
+      const option = document.createElement("option");
+
+      option.value = equipment;
+      option.textContent = equipment;
+
+      equipmentDropdown.appendChild(option);
+
+    });
+
+  // Equipment Selection
+  equipmentDropdown.addEventListener("change", () => {
+
+    const selectedEquipment = equipmentDropdown.value;
+
+    modelDropdown.innerHTML =
+      '<option value="">Select Model</option>';
+
+    modelDropdown.disabled = true;
+
+    oemInput.value = "";
+
+    if (!selectedEquipment) return;
+
+    const equipmentData =
+      equipmentMaster[selectedEquipment];
+
+    if (!equipmentData) return;
+
+    // Populate Models
+    equipmentData.models.forEach(model => {
+
+      const option = document.createElement("option");
+
+      option.value = model;
+      option.textContent = model;
+
+      modelDropdown.appendChild(option);
+
+    });
+
+    modelDropdown.disabled = false;
+
+  });
+
+  // Model Selection
+  modelDropdown.addEventListener("change", () => {
+
+    const selectedEquipment = equipmentDropdown.value;
+    const selectedModel = modelDropdown.value;
+
+    oemInput.value = "";
+
+    if (!selectedEquipment || !selectedModel) return;
+
+    const equipmentData =
+      equipmentMaster[selectedEquipment];
+
+    if (equipmentData.models.includes(selectedModel)) {
+      oemInput.value = equipmentData.oem;
+    }
+
+  });
+
+}
+
+  
   // 🚀 MAIN INITIALIZATION
   onAuthStateChanged(auth, async (user) => {
     if (!user) {
@@ -1021,6 +1245,7 @@ button:disabled {
 
     try {
       await initServiceForm?.();
+      initializeEquipmentDropdowns();
       
       // Auto-fill
       const engineerField = document.getElementById("engineerName");

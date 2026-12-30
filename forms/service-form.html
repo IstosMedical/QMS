@@ -362,10 +362,9 @@
         Log Service Visit
       </h2>
 
-      <!-- SERVICE VISIT FORM -->
       <form id="serviceVisitForm" class="form-grid">
 
-        <!-- CUSTOMER (SELECTED FIRST) + AMC VERIFICATION -->
+        <!-- CUSTOMER + AMC VERIFICATION -->
         <section class="customer-first full" aria-labelledby="customerHeading">
 
           <label id="customerHeading" for="hospitalName">
@@ -569,7 +568,7 @@
 
     function fillSelect(select, values, placeholder) {
       select.replaceChildren(new Option(placeholder, ""));
-      values.forEach(value => select.add(new Option(value, value)));
+      values.forEach(value => select.appendChild(new Option(value, value)));
     }
 
     function fillSerials(dropdownId, serials, allowNew = false) {
@@ -578,8 +577,15 @@
       fillSelect(dropdown, serials, "Select Serial Number");
 
       if (allowNew) {
-        dropdown.add(new Option("+ Enter New Serial", "__new"));
+        dropdown.appendChild(new Option("+ Enter New Serial", "__new"));
       }
+    }
+
+    function addCustomerOption(name) {
+      const value = String(name || "").trim();
+      if (!value) return;
+
+      byId("customerOptions").appendChild(new Option(value, value));
     }
 
     function localDateISO() {
@@ -593,8 +599,10 @@
     }
 
     function displayDate(isoDate) {
-      const [year, month, day] = isoDate.split("-");
-      return `${day}/${month}/${year}`;
+      if (!isoDate) return "—";
+
+      const [year, month, day] = String(isoDate).split("-");
+      return day && month && year ? `${day}/${month}/${year}` : isoDate;
     }
 
     function currentEngineerName() {
@@ -665,7 +673,7 @@
     }
 
     /* =========================================================
-       AMC VERIFICATION (loaded from Firestore: amcContracts)
+       AMC VERIFICATION (from Firestore: amcContracts)
     ========================================================= */
 
     let amcByCustomer = new Map();
@@ -684,20 +692,11 @@
 
         if (record.customer) {
           amcByCustomer.set(customerKey(record.customer), record);
+          addCustomerOption(record.customer);
         }
       });
 
-      // Add AMC customers to the datalist so they can be picked
-      const options = byId("customerOptions");
-      const existing = new Set(
-        [...options.options].map(option => customerKey(option.value))
-      );
-
-      amcByCustomer.forEach((record, key) => {
-        if (!existing.has(key)) {
-          options.add(new Option(record.customer, record.customer));
-        }
-      });
+      console.log("AMC contracts loaded:", amcByCustomer.size);
     }
 
     function amcStatus(record) {
@@ -750,22 +749,18 @@
       badge.className =
         "status " + (status === "Active" ? "status-active" : "status-unknown");
 
-      const confirmation = [
-        `PO: ${record.poStatus ?? "pending"}`,
-        `Payment: ${record.paymentStatus ?? "pending"}`
-      ].join(" · ");
-
       message.textContent =
         `AMC ${record.quote || ""} loaded from Firestore. ` +
         "Equipment listed below is covered under this contract.";
 
       byId("amcReference").textContent = record.quote || "—";
-      byId("amcStart").textContent = record.start ? displayDate(record.start) : "—";
-      byId("amcEnd").textContent = record.end ? displayDate(record.end) : "—";
+      byId("amcStart").textContent = displayDate(record.start);
+      byId("amcEnd").textContent = displayDate(record.end);
       byId("amcRoutine").textContent =
         record.routine ? `${record.routine} visits per year` : "—";
       byId("amcBreakdown").textContent = record.breakdown || "—";
-      byId("amcConfirmation").textContent = confirmation;
+      byId("amcConfirmation").textContent =
+        `PO: ${record.poStatus ?? "pending"} · Payment: ${record.paymentStatus ?? "pending"}`;
 
       const tbody = byId("amcEquipmentRows");
       tbody.replaceChildren();
@@ -785,16 +780,12 @@
       equipment.forEach(item => {
         const tr = document.createElement("tr");
 
-        [
-          item.name || "",
-          item.model || "",
-          item.serial || "",
-          "Listed in AMC"
-        ].forEach(text => {
-          const td = document.createElement("td");
-          td.textContent = text;
-          tr.appendChild(td);
-        });
+        [item.name || "", item.model || "", item.serial || "", "Listed in AMC"]
+          .forEach(text => {
+            const td = document.createElement("td");
+            td.textContent = text;
+            tr.appendChild(td);
+          });
 
         tbody.appendChild(tr);
       });
@@ -1045,17 +1036,22 @@
     }
 
     /* =========================================================
-       INITIALIZATION  (no auth gate)
+       INITIALIZATION
     ========================================================= */
 
     async function startPage() {
       try {
-        initCustomerList();
         initServiceForm();
         initEquipment();
         initSerialControls();
         initHistoryControls();
         initLightbox();
+
+        try {
+          initCustomerList();
+        } catch (error) {
+          console.warn("Customer list unavailable:", error);
+        }
 
         byId("engineerName").value = currentEngineerName();
         byId("visitDateTime").value = new Date().toLocaleString();
@@ -1075,7 +1071,14 @@
       }
     }
 
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startPage);
+    } else {
+      startPage();
+    }
+
   </script>
 
 </body>
 </html>
+

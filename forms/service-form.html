@@ -547,17 +547,10 @@
   <!-- APPLICATION SCRIPT -->
   <script type="module">
 
-    import {
-      auth,
-      db,
-      onAuthStateChanged,
-      collection,
-      getDocs
-    } from "../js/firebase.js";
+    import { db, collection, getDocs } from "../js/firebase.js";
 
     import { initServiceForm } from "../js/istosService.js";
     import { initCustomerList } from "../js/customer-list.js";
-
 
     /* =========================================================
        UTILITIES
@@ -604,6 +597,14 @@
       return `${day}/${month}/${year}`;
     }
 
+    function currentEngineerName() {
+      try {
+        const stored = JSON.parse(localStorage.getItem("qmsCurrentUser") || "null");
+        if (stored?.username) return stored.username;
+      } catch { /* ignore */ }
+
+      return "Engineer";
+    }
 
     /* =========================================================
        EQUIPMENT MASTER
@@ -663,9 +664,8 @@
       });
     }
 
-
     /* =========================================================
-       AMC VERIFICATION (PHASE ONE: SAMPLE DATA, NOT FROM FIRESTORE)
+       AMC VERIFICATION (SAMPLE DATA)
     ========================================================= */
 
     const sampleAmc = {
@@ -761,10 +761,11 @@
       });
     }
 
-
     /* =========================================================
        FIRESTORE HISTORY
     ========================================================= */
+
+    let historyRecords = [];
 
     async function fetchVisits() {
       const snapshot = await getDocs(collection(db, "serviceVisits"));
@@ -787,8 +788,6 @@
         )
       ].sort();
     }
-
-    let historyRecords = [];
 
     function renderHistory(records) {
       const list = byId("historyList");
@@ -855,15 +854,14 @@
     }
 
     function applyHistoryFilter() {
-      const query = byId("historyHospitalName").value.trim().toLowerCase();
+      const search = byId("historyHospitalName").value.trim().toLowerCase();
 
       renderHistory(
         historyRecords.filter(visit =>
-          String(visit.hospitalName || "").toLowerCase().includes(query)
+          String(visit.hospitalName || "").toLowerCase().includes(search)
         )
       );
     }
-
 
     /* =========================================================
        PHOTO LIGHTBOX
@@ -928,7 +926,6 @@
         { passive: true }
       );
     }
-
 
     /* =========================================================
        PAGE WIRING
@@ -1001,7 +998,6 @@
       customerInput.addEventListener("input", renderAmc);
       customerInput.addEventListener("change", renderAmc);
 
-      /* Refresh the panel after the form is reset (e.g. after saving a visit) */
       byId("serviceVisitForm").addEventListener("reset", () => {
         setTimeout(renderAmc, 0);
       });
@@ -1009,22 +1005,11 @@
       renderAmc();
     }
 
-
     /* =========================================================
-       INITIALIZATION
+       INITIALIZATION  (no auth gate)
     ========================================================= */
 
-    let initialized = false;
-
-    onAuthStateChanged(auth, async user => {
-      if (!user) {
-        location.replace("../login.html");
-        return;
-      }
-
-      if (initialized) return;
-      initialized = true;
-
+    function startPage() {
       try {
         initCustomerList();
         initAmcPanel();
@@ -1034,17 +1019,21 @@
         initHistoryControls();
         initLightbox();
 
-        byId("engineerName").value =
-          user.displayName || user.email?.split("@")[0] || "";
-
+        byId("engineerName").value = currentEngineerName();
         byId("visitDateTime").value = new Date().toLocaleString();
 
-        console.log("ISTOS Service Visit Form ready");
+        console.log("ISTOS Service Visit Form ready (auth gate disabled)");
       } catch (error) {
         console.error(error);
         alert("Unable to initialize Service Visit Form. Check the browser console.");
       }
-    });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startPage);
+    } else {
+      startPage();
+    }
 
   </script>
 

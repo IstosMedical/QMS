@@ -1,51 +1,827 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AMC Master | ISTOS QMS</title>
-<style>
-:root{--navy:#17324f;--blue:#245781;--line:#d8e2eb;--muted:#64748b;--green:#166534;--red:#b91c1c}*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:#f2f6fb;color:#182c43}header{background:var(--navy);color:white;padding:17px 22px}.head{max-width:1180px;margin:auto;display:flex;align-items:center;gap:15px}.head h1{font-size:21px;margin:0;flex:1}.head a{color:white;text-decoration:none;border:1px solid #ffffff80;padding:8px 12px;border-radius:8px}main{max-width:1180px;margin:22px auto;padding:0 16px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:22px;margin-bottom:18px;box-shadow:0 3px 15px #17324f0b}h2{margin:0 0 16px;color:var(--navy);font-size:19px}h3{margin:22px 0 10px;color:var(--blue);font-size:15px;border-bottom:1px solid var(--line);padding-bottom:7px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.full{grid-column:1/-1}label{font-size:13px;font-weight:650}input,select,textarea{width:100%;padding:11px;border:1px solid #bfcedd;border-radius:7px;font:inherit;background:#fff;color:#172b48}textarea{min-height:65px}input:focus,select:focus,textarea:focus{outline:2px solid #b4d7fa}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}button{border:0;border-radius:7px;padding:10px 15px;font:inherit;font-weight:650;cursor:pointer;background:var(--blue);color:white}button.secondary{background:#e6eef7;color:var(--navy)}button.danger{background:#b91c1c}button.small{padding:6px 9px;font-size:12px}.hint{font-size:12px;color:var(--muted);line-height:1.5}.notice{background:#fff7dc;border-left:4px solid #d6a232;padding:11px 14px;margin-bottom:16px;font-size:13px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#edf3f8;color:var(--navy)}.equipment-row{display:grid;grid-template-columns:2fr 1.4fr 1.4fr auto;gap:9px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}.badge{display:inline-block;padding:4px 9px;border-radius:18px;font-size:12px;font-weight:750;background:#e5e7eb}.active{background:#dcfce7;color:#166534}.expired{background:#fee2e2;color:#991b1b}.soon{background:#fef3c7;color:#92400e}.summary{display:flex;flex-wrap:wrap;gap:12px}.summary span{background:#edf3f8;border-radius:8px;padding:10px 13px;font-size:13px}#message{min-height:20px;font-size:13px;color:var(--green)}@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.equipment-row{grid-template-columns:1fr 1fr}.equipment-row button{justify-self:start}}@media(max-width:520px){.grid,.equipment-row{grid-template-columns:1fr}.card{padding:15px}.head h1{font-size:17px}}
-</style></head><body>
-<header><div class="head"><a href="../index.html">← QMS</a><h1>ISTOS MEDICAL | AMC Master Administration</h1></div></header>
-<main><div class="notice"><strong>Phase 1: Browser-only records.</strong> Changes are saved only in this browser. This page does not yet authenticate administrators or synchronize with Firestore. Do not rely on it as the official contract database until access controls and centralized storage are implemented.</div>
-<section class="card"><h2>AMC Contract Entry</h2><form id="amcForm"><input id="recordId" type="hidden"><div class="grid">
-<div class="field full"><label for="customer">Hospital / Customer Name *</label><input id="customer" list="customerOptions" autocomplete="off" required placeholder="Search customer master"><datalist id="customerOptions"></datalist></div>
-<div class="field"><label for="quote">AMC Quotation / Contract Reference *</label><input id="quote" required placeholder="IMPL-26-27-0151"></div>
-<div class="field"><label for="start">AMC Start Date *</label><input id="start" type="date" required></div>
-<div class="field"><label for="end">AMC End Date *</label><input id="end" type="date" required></div>
-<div class="field"><label for="poStatus">Confirmed PO / Work Order</label><select id="poStatus"><option value="pending">Pending</option><option value="confirmed">Confirmed</option></select></div>
-<div class="field"><label for="paymentStatus">Payment Confirmation</label><select id="paymentStatus"><option value="pending">Pending</option><option value="confirmed">Confirmed</option></select></div>
-<div class="field"><label for="routine">Routine Visits Per Year</label><input id="routine" type="number" min="0" max="999" value="2"></div>
-<div class="field"><label for="breakdown">Breakdown Calls</label><select id="breakdown"><option value="Unlimited">Unlimited</option><option value="Limited">Limited</option><option value="Not included">Not included</option></select></div>
-<div class="field"><label for="contractValue">Contract Amount Including GST (INR)</label><input id="contractValue" type="number" min="0" step="0.01" placeholder="58800"></div>
-<div class="field"><label for="spares">Replacement Parts Included?</label><select id="spares"><option value="No">No</option><option value="Yes">Yes</option><option value="As specified">As specified in contract</option></select></div>
-<div class="field full"><label for="notes">Contract Notes / Exceptions</label><textarea id="notes" placeholder="Additional exclusions, service terms, authorization notes..."></textarea></div>
-</div>
-<h3>Equipment Covered Under This AMC</h3><p class="hint">Enter one row for each equipment. If the serial number is unknown, leave it blank and verify later. AMC coverage does not establish original sales ownership.</p><div id="equipmentRows"></div><div class="actions"><button type="button" class="secondary" id="addEquipment">+ Add Equipment</button></div>
-<div class="actions"><button type="submit" id="saveButton">Save AMC Record</button><button type="button" class="secondary" id="clearButton">Clear Form</button><button type="button" class="secondary" id="sampleButton">Load Indrayani Example</button></div><p id="message" role="status" aria-live="polite"></p>
-</form></section>
-<section class="card"><h2>AMC Master Records</h2><div class="summary"><span id="count">Records: 0</span><span id="activeCount">Active: 0</span><span id="expiringCount">Expiring soon: 0</span></div><div class="actions"><input id="search" type="search" placeholder="Search customer or AMC reference" aria-label="Search AMC records" style="max-width:420px"><button type="button" class="secondary" id="exportButton">Export JSON Backup</button><button type="button" class="secondary" id="importButton">Import JSON</button><input type="file" id="importFile" accept="application/json,.json" hidden></div><div class="table-wrap"><table><thead><tr><th>Customer</th><th>AMC Reference</th><th>Period</th><th>Equipment</th><th>PO / Payment</th><th>Status</th><th>Actions</th></tr></thead><tbody id="recordsTable"></tbody></table></div></section>
-</main>
-<script type="module">
-import {initCustomerList} from '../js/customer-list.js';
-const $=id=>document.getElementById(id);
-const KEY='istos_qms_amc_master_v1';
-let records=[];
-function readRecords(){try{const data=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(data)?data:[]}catch{return []}}
-function persist(data){localStorage.setItem(KEY,JSON.stringify(data));records=data}
-function newId(){return crypto.randomUUID?.()||`amc-${Date.now()}-${Math.random().toString(36).slice(2)}`}
-function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-function statusOf(r){if(r.poStatus!=='confirmed'||r.paymentStatus!=='confirmed')return 'Pending confirmation';const t=today();if(t<r.start)return 'Not started';if(t>r.end)return 'Expired';const days=Math.round((new Date(r.end+'T12:00:00')-new Date(t+'T12:00:00'))/86400000);return days<=30?'Expiring soon':'Active'}
-function badge(status){const s=document.createElement('span');s.className='badge '+(status==='Active'?'active':status==='Expired'?'expired':status==='Expiring soon'?'soon':'');s.textContent=status;return s}
-function addEquipmentRow(e={}){const row=document.createElement('div');row.className='equipment-row';const fields=[['name','Equipment name'],['model','Model'],['serial','Serial number']];for(const [key,label] of fields){const wrap=document.createElement('div');wrap.className='field';const lab=document.createElement('label');lab.textContent=label;const input=document.createElement('input');input.dataset.field=key;input.value=e[key]||'';if(key==='name')input.required=true;wrap.append(lab,input);row.append(wrap)}const remove=document.createElement('button');remove.type='button';remove.className='danger small';remove.textContent='Remove';remove.addEventListener('click',()=>row.remove());row.append(remove);$('equipmentRows').append(row)}
-function clearForm(){$('amcForm').reset();$('recordId').value='';$('equipmentRows').replaceChildren();addEquipmentRow();$('message').textContent='';$('saveButton').textContent='Save AMC Record'}
-function equipmentData(){return [...$('equipmentRows').children].map(row=>Object.fromEntries([...row.querySelectorAll('input[data-field]')].map(input=>[input.dataset.field,input.value.trim()]))).filter(e=>e.name||e.model||e.serial)}
-function formData(){return {id:$('recordId').value||newId(),customer:$('customer').value.trim(),quote:$('quote').value.trim(),start:$('start').value,end:$('end').value,poStatus:$('poStatus').value,paymentStatus:$('paymentStatus').value,routine:Number($('routine').value||0),breakdown:$('breakdown').value,contractValue:$('contractValue').value===''?null:Number($('contractValue').value),spares:$('spares').value,notes:$('notes').value.trim(),equipment:equipmentData()}}
-function validate(r){if(!r.customer||!r.quote||!r.start||!r.end)throw Error('Complete all required contract fields.');if(r.end<r.start)throw Error('AMC end date cannot be before start date.');if(!r.equipment.length||r.equipment.some(e=>!e.name))throw Error('Enter an equipment name for every equipment row.');if(records.some(x=>x.id!==r.id&&x.quote.toLowerCase()===r.quote.toLowerCase()))throw Error('AMC reference already exists.');return true}
-function editRecord(id){const r=records.find(x=>x.id===id);if(!r)return;clearForm();for(const key of ['customer','quote','start','end','poStatus','paymentStatus','routine','breakdown','contractValue','spares','notes'])$(key).value=r[key]??'';$('recordId').value=r.id;$('equipmentRows').replaceChildren();r.equipment.forEach(addEquipmentRow);$('saveButton').textContent='Update AMC Record';scrollTo({top:0,behavior:'smooth'})}
-function removeRecord(id){const r=records.find(x=>x.id===id);if(!r)return;if(!confirm(`Delete AMC ${r.quote} for ${r.customer}? This cannot be undone.`))return;try{persist(records.filter(x=>x.id!==id));renderRecords();if($('recordId').value===id)clearForm()}catch(e){alert('Unable to delete: '+e.message)}}
-function renderRecords(){const q=$('search').value.trim().toLowerCase();const filtered=records.filter(r=>(r.customer+' '+r.quote).toLowerCase().includes(q));const tbody=$('recordsTable');tbody.replaceChildren();for(const r of filtered){const tr=document.createElement('tr');for(const text of [r.customer,r.quote,`${r.start} to ${r.end}`,String(r.equipment.length),`${r.poStatus} / ${r.paymentStatus}`]){const td=document.createElement('td');td.textContent=text;tr.append(td)}const status=document.createElement('td');status.append(badge(statusOf(r)));tr.append(status);const actions=document.createElement('td');const edit=document.createElement('button');edit.className='small';edit.textContent='Edit';edit.addEventListener('click',()=>editRecord(r.id));const del=document.createElement('button');del.className='danger small';del.textContent='Delete';del.style.marginLeft='5px';del.addEventListener('click',()=>removeRecord(r.id));actions.append(edit,del);tr.append(actions);tbody.append(tr)}$('count').textContent=`Records: ${records.length}`;$('activeCount').textContent=`Active: ${records.filter(r=>statusOf(r)==='Active').length}`;$('expiringCount').textContent=`Expiring soon: ${records.filter(r=>statusOf(r)==='Expiring soon').length}`}
-$('amcForm').addEventListener('submit',e=>{e.preventDefault();try{const r=formData();validate(r);const updated=records.filter(x=>x.id!==r.id);updated.push(r);persist(updated);renderRecords();clearForm();$('message').textContent='AMC record saved in this browser.'}catch(error){alert(error.message)}});
-$('addEquipment').addEventListener('click',()=>addEquipmentRow());$('clearButton').addEventListener('click',clearForm);$('search').addEventListener('input',renderRecords);
-$('sampleButton').addEventListener('click',()=>{clearForm();$('customer').value='Indrayani Cancer Institute & Research Center';$('quote').value='IMPL-26-27-0151';$('start').value='2026-07-17';$('end').value='2027-07-16';$('poStatus').value='confirmed';$('paymentStatus').value='confirmed';$('routine').value='2';$('breakdown').value='Unlimited';$('contractValue').value='58800';$('spares').value='No';$('notes').value='Sample from supplied AMC quotation. PO/payment confirmed according to user statement; verify against internal records before production use. Grossing Station serial number not specified.';$('equipmentRows').replaceChildren();[['Tissue Processor','MYR STP 120-1','2985-1903'],['Embedding Station','ISTOS ES 1050-1,2','M84252'],['Manual Microtome','PFM 3004 M','300488'],['Tissue Flotation Bath','ISTOS TFB 1100','51A008'],['Stretching Drying Table','ISTOS SDT 1200','52930'],['Cryostat','ISTOS CM 650+','CM071012'],['Cytocentrifuge','Centurion Pro Cyt','209260-1'],['Grossing Station','ISTOS Labgross',''],['Bone Cutter','ISTOS BBS','36385-27/18']].forEach(([name,model,serial])=>addEquipmentRow({name,model,serial}));$('message').textContent='Example loaded. Review and click Save AMC Record to store locally.'});
-$('exportButton').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`istos-amc-backup-${today()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-$('importButton').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data)||data.some(r=>!r.id||!r.customer||!r.quote||!Array.isArray(r.equipment)))throw Error('Invalid AMC backup format.');if(!confirm(`Replace ${records.length} local AMC records with ${data.length} imported records?`))return;persist(data);renderRecords();clearForm()}catch(error){alert('Import failed: '+error.message)}finally{e.target.value=''}});
-records=readRecords();initCustomerList('customer','customerOptions');clearForm();renderRecords();
-</script></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AMC Master | ISTOS QMS</title>
+
+  <style>
+    /* =========================================================
+       1. THEME
+    ========================================================= */
+    :root {
+      --navy: #17324f;
+      --blue: #245781;
+      --line: #d8e2eb;
+      --muted: #64748b;
+      --green: #166534;
+      --red: #b91c1c;
+    }
+
+    /* =========================================================
+       2. BASE
+    ========================================================= */
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, "Segoe UI", Arial, sans-serif;
+      background: #f2f6fb;
+      color: #182c43;
+    }
+
+    /* =========================================================
+       3. HEADER
+    ========================================================= */
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 17px 22px;
+    }
+
+    .head {
+      max-width: 1180px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .head h1 {
+      flex: 1;
+      margin: 0;
+      font-size: 21px;
+    }
+
+    .head a {
+      color: #fff;
+      text-decoration: none;
+      border: 1px solid #ffffff80;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    /* =========================================================
+       4. LAYOUT
+    ========================================================= */
+    main {
+      max-width: 1180px;
+      margin: 22px auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 15px #17324f0b;
+    }
+
+    h2 { margin: 0 0 16px; color: var(--navy); font-size: 19px; }
+
+    h3 {
+      margin: 22px 0 10px;
+      padding-bottom: 7px;
+      color: var(--blue);
+      font-size: 15px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .notice {
+      background: #fff7dc;
+      border-left: 4px solid #d6a232;
+      padding: 11px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* =========================================================
+       5. FORM
+    ========================================================= */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .full { grid-column: 1 / -1; }
+
+    label { font-size: 13px; font-weight: 650; }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #bfcedd;
+      border-radius: 7px;
+      font: inherit;
+      background: #fff;
+      color: #172b48;
+    }
+
+    textarea { min-height: 65px; }
+
+    input:focus,
+    select:focus,
+    textarea:focus { outline: 2px solid #b4d7fa; }
+
+    .equipment-row {
+      display: grid;
+      grid-template-columns: 2fr 1.4fr 1.4fr auto;
+      gap: 9px;
+      align-items: end;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    #message { min-height: 20px; font-size: 13px; color: var(--green); }
+
+    /* =========================================================
+       6. BUTTONS
+    ========================================================= */
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 17px; }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 15px;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    button.secondary { background: #e6eef7; color: var(--navy); }
+    button.danger    { background: var(--red); }
+    button.small     { padding: 6px 9px; font-size: 12px; }
+
+    .row-actions button + button { margin-left: 5px; }
+    .search-input { max-width: 420px; }
+
+    /* =========================================================
+       7. TABLE AND STATUS
+    ========================================================= */
+    .table-wrap { overflow-x: auto; }
+
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    th { background: #edf3f8; color: var(--navy); }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 750;
+      background: #e5e7eb;
+    }
+
+    .badge.active  { background: #dcfce7; color: #166534; }
+    .badge.expired { background: #fee2e2; color: #991b1b; }
+    .badge.soon    { background: #fef3c7; color: #92400e; }
+
+    .summary { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .summary span {
+      background: #edf3f8;
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 13px;
+    }
+
+    /* =========================================================
+       8. RESPONSIVE
+    ========================================================= */
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .equipment-row { grid-template-columns: 1fr 1fr; }
+      .equipment-row button { justify-self: start; }
+    }
+
+    @media (max-width: 520px) {
+      .grid,
+      .equipment-row { grid-template-columns: 1fr; }
+
+      .card { padding: 15px; }
+      .head h1 { font-size: 17px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="head">
+      <a href="../index.html">← QMS</a>
+      <h1>ISTOS MEDICAL | AMC Master Administration</h1>
+    </div>
+  </header>
+
+  <main>
+
+    <div class="notice">
+      <strong>Phase 1: Browser-only records.</strong>
+      Changes are saved only in this browser. This page does not yet authenticate
+      administrators or synchronize with Firestore. Do not rely on it as the official
+      contract database until access controls and centralized storage are implemented.
+    </div>
+
+    <!-- AMC CONTRACT ENTRY -->
+    <section class="card">
+
+      <h2>AMC Contract Entry</h2>
+
+      <form id="amcForm">
+
+        <input id="recordId" type="hidden">
+
+        <div class="grid">
+
+          <div class="field full">
+            <label for="customer">Hospital / Customer Name *</label>
+            <input id="customer" list="customerOptions" autocomplete="off" required
+                   placeholder="Search customer master">
+            <datalist id="customerOptions"></datalist>
+          </div>
+
+          <div class="field">
+            <label for="quote">AMC Quotation / Contract Reference *</label>
+            <input id="quote" required placeholder="IMPL-26-27-0151">
+          </div>
+
+          <div class="field">
+            <label for="start">AMC Start Date *</label>
+            <input id="start" type="date" required>
+          </div>
+
+          <div class="field">
+            <label for="end">AMC End Date *</label>
+            <input id="end" type="date" required>
+          </div>
+
+          <div class="field">
+            <label for="poStatus">Confirmed PO / Work Order</label>
+            <select id="poStatus">
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="paymentStatus">Payment Confirmation</label>
+            <select id="paymentStatus">
+              <option value="pending">Pending</option>
+              <option value="confirmed">Confirmed</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="routine">Routine Visits Per Year</label>
+            <input id="routine" type="number" min="0" max="999" value="2">
+          </div>
+
+          <div class="field">
+            <label for="breakdown">Breakdown Calls</label>
+            <select id="breakdown">
+              <option value="Unlimited">Unlimited</option>
+              <option value="Limited">Limited</option>
+              <option value="Not included">Not included</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="contractValue">Contract Amount Including GST (INR)</label>
+            <input id="contractValue" type="number" min="0" step="0.01" placeholder="58800">
+          </div>
+
+          <div class="field">
+            <label for="spares">Replacement Parts Included?</label>
+            <select id="spares">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+              <option value="As specified">As specified in contract</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="notes">Contract Notes / Exceptions</label>
+            <textarea id="notes"
+                      placeholder="Additional exclusions, service terms, authorization notes..."></textarea>
+          </div>
+
+        </div>
+
+        <h3>Equipment Covered Under This AMC</h3>
+
+        <p class="hint">
+          Enter one row for each equipment. If the serial number is unknown, leave it blank
+          and verify later. AMC coverage does not establish original sales ownership.
+        </p>
+
+        <div id="equipmentRows"></div>
+
+        <div class="actions">
+          <button type="button" class="secondary" id="addEquipment">+ Add Equipment</button>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="saveButton">Save AMC Record</button>
+          <button type="button" class="secondary" id="clearButton">Clear Form</button>
+          <button type="button" class="secondary" id="sampleButton">Load Indrayani Example</button>
+        </div>
+
+        <p id="message" role="status" aria-live="polite"></p>
+
+      </form>
+    </section>
+
+    <!-- AMC MASTER RECORDS -->
+    <section class="card">
+
+      <h2>AMC Master Records</h2>
+
+      <div class="summary">
+        <span id="count">Records: 0</span>
+        <span id="activeCount">Active: 0</span>
+        <span id="expiringCount">Expiring soon: 0</span>
+      </div>
+
+      <div class="actions">
+        <input id="search" class="search-input" type="search"
+               placeholder="Search customer or AMC reference"
+               aria-label="Search AMC records">
+
+        <button type="button" class="secondary" id="exportButton">Export JSON Backup</button>
+        <button type="button" class="secondary" id="importButton">Import JSON</button>
+
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>AMC Reference</th>
+              <th>Period</th>
+              <th>Equipment</th>
+              <th>PO / Payment</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTable"></tbody>
+        </table>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script type="module">
+
+    import { initCustomerList } from "../js/customer-list.js";
+
+
+    /* =========================================================
+       CONSTANTS AND STATE
+    ========================================================= */
+
+    const STORAGE_KEY = "istos_qms_amc_master_v1";
+
+    const FORM_FIELDS = [
+      "customer", "quote", "start", "end",
+      "poStatus", "paymentStatus", "routine",
+      "breakdown", "contractValue", "spares", "notes"
+    ];
+
+    const SAMPLE_RECORD = {
+      customer: "Indrayani Cancer Institute & Research Center",
+      quote: "IMPL-26-27-0151",
+      start: "2026-07-17",
+      end: "2027-07-16",
+      poStatus: "confirmed",
+      paymentStatus: "confirmed",
+      routine: "2",
+      breakdown: "Unlimited",
+      contractValue: "58800",
+      spares: "No",
+      notes:
+        "Sample from supplied AMC quotation. PO/payment confirmed according to user " +
+        "statement; verify against internal records before production use. " +
+        "Grossing Station serial number not specified.",
+      equipment: [
+        ["Tissue Processor",        "MYR STP 120-1",     "2985-1903"],
+        ["Embedding Station",       "ISTOS ES 1050-1,2", "M84252"],
+        ["Manual Microtome",        "PFM 3004 M",        "300488"],
+        ["Tissue Flotation Bath",   "ISTOS TFB 1100",    "51A008"],
+        ["Stretching Drying Table", "ISTOS SDT 1200",    "52930"],
+        ["Cryostat",                "ISTOS CM 650+",     "CM071012"],
+        ["Cytocentrifuge",          "Centurion Pro Cyt", "209260-1"],
+        ["Grossing Station",        "ISTOS Labgross",    ""],
+        ["Bone Cutter",             "ISTOS BBS",         "36385-27/18"]
+      ]
+    };
+
+    let records = [];
+
+    const $ = id => document.getElementById(id);
+
+
+    /* =========================================================
+       STORAGE
+    ========================================================= */
+
+    function readRecords() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function persist(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      records = data;
+    }
+
+    function newId() {
+      return crypto.randomUUID?.() ||
+        `amc-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
+
+
+    /* =========================================================
+       DATES AND STATUS
+    ========================================================= */
+
+    function today() {
+      const now = new Date();
+
+      return [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+      ].join("-");
+    }
+
+    function statusOf(record) {
+      if (record.poStatus !== "confirmed" || record.paymentStatus !== "confirmed") {
+        return "Pending confirmation";
+      }
+
+      const current = today();
+
+      if (current < record.start) return "Not started";
+      if (current > record.end) return "Expired";
+
+      const daysLeft = Math.round(
+        (new Date(record.end + "T12:00:00") - new Date(current + "T12:00:00")) / 86400000
+      );
+
+      return daysLeft <= 30 ? "Expiring soon" : "Active";
+    }
+
+    function createBadge(status) {
+      const badge = document.createElement("span");
+
+      const variant =
+        status === "Active"        ? "active"  :
+        status === "Expired"       ? "expired" :
+        status === "Expiring soon" ? "soon"    : "";
+
+      badge.className = `badge ${variant}`.trim();
+      badge.textContent = status;
+
+      return badge;
+    }
+
+
+    /* =========================================================
+       EQUIPMENT ROWS
+    ========================================================= */
+
+    function addEquipmentRow(equipment = {}) {
+      const row = document.createElement("div");
+      row.className = "equipment-row";
+
+      [
+        ["name", "Equipment name"],
+        ["model", "Model"],
+        ["serial", "Serial number"]
+      ].forEach(([key, labelText]) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "field";
+
+        const label = document.createElement("label");
+        label.textContent = labelText;
+
+        const input = document.createElement("input");
+        input.dataset.field = key;
+        input.value = equipment[key] || "";
+
+        if (key === "name") input.required = true;
+
+        wrapper.append(label, input);
+        row.append(wrapper);
+      });
+
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "danger small";
+      remove.textContent = "Remove";
+      remove.addEventListener("click", () => row.remove());
+
+      row.append(remove);
+      $("equipmentRows").append(row);
+    }
+
+    function readEquipment() {
+      return [...$("equipmentRows").children]
+        .map(row =>
+          Object.fromEntries(
+            [...row.querySelectorAll("input[data-field]")]
+              .map(input => [input.dataset.field, input.value.trim()])
+          )
+        )
+        .filter(item => item.name || item.model || item.serial);
+    }
+
+
+    /* =========================================================
+       FORM
+    ========================================================= */
+
+    function clearForm() {
+      $("amcForm").reset();
+      $("recordId").value = "";
+      $("equipmentRows").replaceChildren();
+      addEquipmentRow();
+      $("message").textContent = "";
+      $("saveButton").textContent = "Save AMC Record";
+    }
+
+    function readForm() {
+      return {
+        id: $("recordId").value || newId(),
+        customer: $("customer").value.trim(),
+        quote: $("quote").value.trim(),
+        start: $("start").value,
+        end: $("end").value,
+        poStatus: $("poStatus").value,
+        paymentStatus: $("paymentStatus").value,
+        routine: Number($("routine").value || 0),
+        breakdown: $("breakdown").value,
+        contractValue: $("contractValue").value === "" ? null : Number($("contractValue").value),
+        spares: $("spares").value,
+        notes: $("notes").value.trim(),
+        equipment: readEquipment()
+      };
+    }
+
+    function validate(record) {
+      if (!record.customer || !record.quote || !record.start || !record.end) {
+        throw new Error("Complete all required contract fields.");
+      }
+
+      if (record.end < record.start) {
+        throw new Error("AMC end date cannot be before start date.");
+      }
+
+      if (!record.equipment.length || record.equipment.some(item => !item.name)) {
+        throw new Error("Enter an equipment name for every equipment row.");
+      }
+
+      const duplicate = records.some(existing =>
+        existing.id !== record.id &&
+        existing.quote.toLowerCase() === record.quote.toLowerCase()
+      );
+
+      if (duplicate) throw new Error("AMC reference already exists.");
+    }
+
+    function loadSample() {
+      clearForm();
+
+      FORM_FIELDS.forEach(key => { $(key).value = SAMPLE_RECORD[key]; });
+
+      $("equipmentRows").replaceChildren();
+
+      SAMPLE_RECORD.equipment.forEach(([name, model, serial]) => {
+        addEquipmentRow({ name, model, serial });
+      });
+
+      $("message").textContent =
+        "Example loaded. Review and click Save AMC Record to store locally.";
+    }
+
+
+    /* =========================================================
+       RECORD ACTIONS
+    ========================================================= */
+
+    function editRecord(id) {
+      const record = records.find(item => item.id === id);
+      if (!record) return;
+
+      clearForm();
+
+      FORM_FIELDS.forEach(key => { $(key).value = record[key] ?? ""; });
+
+      $("recordId").value = record.id;
+      $("equipmentRows").replaceChildren();
+      record.equipment.forEach(addEquipmentRow);
+
+      $("saveButton").textContent = "Update AMC Record";
+
+      scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function removeRecord(id) {
+      const record = records.find(item => item.id === id);
+      if (!record) return;
+
+      const confirmed = confirm(
+        `Delete AMC ${record.quote} for ${record.customer}? This cannot be undone.`
+      );
+
+      if (!confirmed) return;
+
+      try {
+        persist(records.filter(item => item.id !== id));
+        renderRecords();
+
+        if ($("recordId").value === id) clearForm();
+      } catch (error) {
+        alert("Unable to delete: " + error.message);
+      }
+    }
+
+
+    /* =========================================================
+       TABLE
+    ========================================================= */
+
+    function renderRecords() {
+      const query = $("search").value.trim().toLowerCase();
+
+      const filtered = records.filter(record =>
+        `${record.customer} ${record.quote}`.toLowerCase().includes(query)
+      );
+
+      const tbody = $("recordsTable");
+      tbody.replaceChildren();
+
+      filtered.forEach(record => {
+        const tr = document.createElement("tr");
+
+        [
+          record.customer,
+          record.quote,
+          `${record.start} to ${record.end}`,
+          String(record.equipment.length),
+          `${record.poStatus} / ${record.paymentStatus}`
+        ].forEach(text => {
+          const td = document.createElement("td");
+          td.textContent = text;
+          tr.append(td);
+        });
+
+        const statusCell = document.createElement("td");
+        statusCell.append(createBadge(statusOf(record)));
+        tr.append(statusCell);
+
+        const actions = document.createElement("td");
+        actions.className = "row-actions";
+
+        const edit = document.createElement("button");
+        edit.className = "small";
+        edit.textContent = "Edit";
+        edit.addEventListener("click", () => editRecord(record.id));
+
+        const remove = document.createElement("button");
+        remove.className = "danger small";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", () => removeRecord(record.id));
+
+        actions.append(edit, remove);
+        tr.append(actions);
+
+        tbody.append(tr);
+      });
+
+      $("count").textContent = `Records: ${records.length}`;
+      $("activeCount").textContent =
+        `Active: ${records.filter(record => statusOf(record) === "Active").length}`;
+      $("expiringCount").textContent =
+        `Expiring soon: ${records.filter(record => statusOf(record) === "Expiring soon").length}`;
+    }
+
+
+    /* =========================================================
+       EXPORT AND IMPORT
+    ========================================================= */
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `istos-amc-backup-${today()}.json`;
+      link.click();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      try {
+        const data = JSON.parse(await file.text());
+
+        const valid =
+          Array.isArray(data) &&
+          data.every(record =>
+            record.id && record.customer && record.quote && Array.isArray(record.equipment)
+          );
+
+        if (!valid) throw new Error("Invalid AMC backup format.");
+
+        const confirmed = confirm(
+          `Replace ${records.length} local AMC records with ${data.length} imported records?`
+        );
+
+        if (!confirmed) return;
+
+        persist(data);
+        renderRecords();
+        clearForm();
+      } catch (error) {
+        alert("Import failed: " + error.message);
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+
+    /* =========================================================
+       EVENTS AND INITIALIZATION
+    ========================================================= */
+
+    $("amcForm").addEventListener("submit", event => {
+      event.preventDefault();
+
+      try {
+        const record = readForm();
+
+        validate(record);
+
+        persist([...records.filter(item => item.id !== record.id), record]);
+
+        renderRecords();
+        clearForm();
+
+        $("message").textContent = "AMC record saved in this browser.";
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+    $("addEquipment").addEventListener("click", () => addEquipmentRow());
+    $("clearButton").addEventListener("click", clearForm);
+    $("sampleButton").addEventListener("click", loadSample);
+    $("search").addEventListener("input", renderRecords);
+    $("exportButton").addEventListener("click", exportBackup);
+    $("importButton").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", importBackup);
+
+    records = readRecords();
+
+    initCustomerList("customer", "customerOptions");
+
+    clearForm();
+    renderRecords();
+
+  </script>
+
+</body>
+</html>

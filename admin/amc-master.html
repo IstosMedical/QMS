@@ -308,11 +308,8 @@
   <script type="module">
 
     import {
-      auth,
       db,
-      onAuthStateChanged,
       doc,
-      getDoc,
       collection,
       getDocs,
       setDoc,
@@ -321,13 +318,11 @@
 
     import { getCustomerList } from "../js/customer-list.js";
 
-
     /* =========================================================
        CONSTANTS AND STATE
     ========================================================= */
 
     const COLLECTION = "amcContracts";
-    const EDIT_ROLES = ["manager", "admin"];
 
     const FORM_FIELDS = [
       "customer", "quote", "start", "end",
@@ -336,10 +331,11 @@
     ];
 
     let records = [];
-    let canEdit = false;
+
+    /* Auth gate disabled: editing is open to anyone who can load the page */
+    let canEdit = true;
 
     const $ = id => document.getElementById(id);
-
 
     /* =========================================================
        HELPERS
@@ -355,7 +351,6 @@
       ].join("-");
     }
 
-    /* Firestore document IDs cannot contain "/" */
     const toDocId = reference => reference.trim().replace(/\//g, "-");
 
     function setMessage(text) {
@@ -378,7 +373,6 @@
 
       return remaining <= 30 ? "Expiring soon" : "Active";
     }
-
 
     /* =========================================================
        EQUIPMENT ROWS
@@ -418,7 +412,6 @@
       row.append(remove);
       $("equipmentRows").append(row);
     }
-
 
     /* =========================================================
        FORM
@@ -476,7 +469,6 @@
       return "";
     }
 
-
     /* =========================================================
        FIRESTORE
     ========================================================= */
@@ -497,7 +489,7 @@
       event.preventDefault();
 
       if (!canEdit) {
-        setMessage("Your account does not have permission to save AMC records.");
+        setMessage("Saving is disabled in this mode.");
         return;
       }
 
@@ -525,7 +517,7 @@
         console.error(saveError);
         setMessage("Firestore save failed: " + saveError.message);
       } finally {
-        button.disabled = !canEdit;
+        button.disabled = false;
       }
     }
 
@@ -566,7 +558,6 @@
 
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-
 
     /* =========================================================
        TABLE
@@ -620,9 +611,8 @@
       $("recordCount").textContent = `${records.length} contract(s) in Firestore`;
     }
 
-
     /* =========================================================
-       EVENTS AND INITIALIZATION
+       EVENTS AND INITIALIZATION  (no auth gate)
     ========================================================= */
 
     $("amcForm").addEventListener("submit", saveRecord);
@@ -630,23 +620,10 @@
     $("clearButton").addEventListener("click", clearForm);
     $("search").addEventListener("input", render);
 
-    onAuthStateChanged(auth, async user => {
-      if (!user) {
-        location.replace("../login.html");
-        return;
-      }
-
+    async function startPage() {
       try {
-        const profile = await getDoc(doc(db, "users", user.uid));
-        const role = profile.exists() ? profile.data().role : null;
-
-        canEdit = EDIT_ROLES.includes(role);
-
-        $("saveButton").disabled = !canEdit;
-
-        $("connection").textContent = canEdit
-          ? "Signed in. AMC records loaded from Firestore."
-          : "Read-only mode: manager/admin role not verified in users/{uid}.";
+        $("saveButton").disabled = false;
+        $("connection").textContent = "AMC master loaded from Firestore (login disabled).";
 
         const options = $("customerOptions");
         options.replaceChildren();
@@ -661,7 +638,13 @@
         console.error(error);
         $("connection").textContent = "Unable to load AMC data: " + error.message;
       }
-    });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startPage);
+    } else {
+      startPage();
+    }
 
   </script>
 

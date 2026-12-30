@@ -665,36 +665,50 @@
     }
 
     /* =========================================================
-       AMC VERIFICATION (SAMPLE DATA)
+       AMC VERIFICATION (loaded from Firestore: amcContracts)
     ========================================================= */
 
-    const sampleAmc = {
-      customer: "Indrayani Cancer Institute & Research Center",
-      reference: "IMPL-26-27-0151",
-      start: "2026-07-17",
-      end: "2027-07-16",
-      confirmed: true,
-      routine: "2 visits per year",
-      breakdown: "Unlimited",
-      equipment: [
-        ["Tissue Processor",         "MYR STP 120-1",    "2985-1903"],
-        ["Embedding Station",        "ISTOS ES 1050-1,2", "M84252"],
-        ["Manual Microtome",         "PFM 3004 M",       "300488"],
-        ["Tissue Flotation Bath",    "ISTOS TFB 1100",   "51A008"],
-        ["Stretching Drying Table",  "ISTOS SDT 1200",   "52930"],
-        ["Cryostat",                 "ISTOS CM 650+",    "CM071012"],
-        ["Cytocentrifuge",           "Centurion Pro Cyt", "209260-1"],
-        ["Grossing Station",         "ISTOS Labgross",   "Not specified"],
-        ["Bone Cutter",              "ISTOS BBS",        "36385-27/18"]
-      ]
-    };
+    let amcByCustomer = new Map();
 
-    function getAmcStatus() {
-      const today = localDateISO();
+    function customerKey(name) {
+      return String(name || "").trim().toLowerCase();
+    }
 
-      if (!sampleAmc.confirmed) return "Pending confirmation";
-      if (today < sampleAmc.start) return "Not started";
-      if (today > sampleAmc.end) return "Expired";
+    async function loadAmcContracts() {
+      const snapshot = await getDocs(collection(db, "amcContracts"));
+
+      amcByCustomer = new Map();
+
+      snapshot.docs.forEach(document => {
+        const record = { id: document.id, ...document.data() };
+
+        if (record.customer) {
+          amcByCustomer.set(customerKey(record.customer), record);
+        }
+      });
+
+      // Add AMC customers to the datalist so they can be picked
+      const options = byId("customerOptions");
+      const existing = new Set(
+        [...options.options].map(option => customerKey(option.value))
+      );
+
+      amcByCustomer.forEach((record, key) => {
+        if (!existing.has(key)) {
+          options.add(new Option(record.customer, record.customer));
+        }
+      });
+    }
+
+    function amcStatus(record) {
+      if (record.poStatus !== "confirmed" || record.paymentStatus !== "confirmed") {
+        return "Pending confirmation";
+      }
+
+      const current = localDateISO();
+
+      if (current < record.start) return "Not started";
+      if (current > record.end) return "Expired";
 
       return "Active";
     }
@@ -702,56 +716,81 @@
     function renderAmc() {
       const name = byId("hospitalName").value.trim();
 
-      const found =
-        name.localeCompare(sampleAmc.customer, undefined, { sensitivity: "base" }) === 0;
-
       const badge = byId("amcBadge");
       const content = byId("amcContent");
       const message = byId("amcMessage");
 
-      content.classList.toggle("is-hidden", !found);
-      badge.className = "status " + (found ? "status-active" : "status-unknown");
-
       if (!name) {
+        content.classList.add("is-hidden");
+        badge.className = "status status-unknown";
         badge.textContent = "Select a customer";
         message.textContent =
           "Choose a customer to view available equipment and contract information.";
         return;
       }
 
-      if (!found) {
+      const record = amcByCustomer.get(customerKey(name));
+
+      if (!record) {
+        content.classList.add("is-hidden");
+        badge.className = "status status-unknown";
         badge.textContent = "Verification required";
         message.textContent =
-          "No verified equipment or AMC record is loaded for this customer. " +
+          "No AMC record found for this customer in Firestore. " +
           "This does not mean the customer has no AMC. " +
           "Please check with the service coordinator.";
         return;
       }
 
-      const status = getAmcStatus();
+      content.classList.remove("is-hidden");
 
-      badge.textContent = `${status} · User confirmed`;
-      badge.className = "status " + (status === "Active" ? "status-active" : "status-unknown");
+      const status = amcStatus(record);
+
+      badge.textContent = status;
+      badge.className =
+        "status " + (status === "Active" ? "status-active" : "status-unknown");
+
+      const confirmation = [
+        `PO: ${record.poStatus ?? "pending"}`,
+        `Payment: ${record.paymentStatus ?? "pending"}`
+      ].join(" · ");
 
       message.textContent =
-        "Example AMC record from quotation IMPL-26-27-0151. " +
-        "Equipment listed below is covered under the quoted package; " +
-        "supply history is not verified.";
+        `AMC ${record.quote || ""} loaded from Firestore. ` +
+        "Equipment listed below is covered under this contract.";
 
-      byId("amcReference").textContent = sampleAmc.reference;
-      byId("amcStart").textContent = displayDate(sampleAmc.start);
-      byId("amcEnd").textContent = displayDate(sampleAmc.end);
-      byId("amcRoutine").textContent = sampleAmc.routine;
-      byId("amcBreakdown").textContent = sampleAmc.breakdown;
-      byId("amcConfirmation").textContent = "Confirmed by ISTOS (user-provided)";
+      byId("amcReference").textContent = record.quote || "—";
+      byId("amcStart").textContent = record.start ? displayDate(record.start) : "—";
+      byId("amcEnd").textContent = record.end ? displayDate(record.end) : "—";
+      byId("amcRoutine").textContent =
+        record.routine ? `${record.routine} visits per year` : "—";
+      byId("amcBreakdown").textContent = record.breakdown || "—";
+      byId("amcConfirmation").textContent = confirmation;
 
       const tbody = byId("amcEquipmentRows");
       tbody.replaceChildren();
 
-      sampleAmc.equipment.forEach(row => {
+      const equipment = Array.isArray(record.equipment) ? record.equipment : [];
+
+      if (!equipment.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 4;
+        td.textContent = "No equipment listed on this contract.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      equipment.forEach(item => {
         const tr = document.createElement("tr");
 
-        [...row, "Listed in AMC"].forEach(text => {
+        [
+          item.name || "",
+          item.model || "",
+          item.serial || "",
+          "Listed in AMC"
+        ].forEach(text => {
           const td = document.createElement("td");
           td.textContent = text;
           tr.appendChild(td);

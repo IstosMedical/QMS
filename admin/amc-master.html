@@ -165,13 +165,13 @@
   <main>
 
     <div class="notice">
-      Live Firestore: <strong>amcContracts</strong>. AMC records are shared across
-      authorized users. Confirm administrator permissions in Firestore Security Rules
-      before production use.
+      <strong>Setup mode:</strong> login is disabled and Firestore rules are open.
+      Anyone with this link can edit AMC records. Re-enable authentication before
+      storing live contracts.
     </div>
 
     <p id="connection" class="status" role="status">
-      Checking login and loading contracts...
+      Loading contracts...
     </p>
 
     <!-- AMC CONTRACT ENTRY -->
@@ -331,8 +331,6 @@
     ];
 
     let records = [];
-
-    /* Auth gate disabled: editing is open to anyone who can load the page */
     let canEdit = true;
 
     const $ = id => document.getElementById(id);
@@ -372,6 +370,13 @@
       );
 
       return remaining <= 30 ? "Expiring soon" : "Active";
+    }
+
+    /* Adds a suggestion to the datalist (datalists have no .add method) */
+    function addCustomerOption(name) {
+      const value = String(name || "").trim();
+      if (!value) return;
+      $("customerOptions").appendChild(new Option(value, value));
     }
 
     /* =========================================================
@@ -423,6 +428,7 @@
       $("equipmentRows").replaceChildren();
       addRow();
       $("saveButton").textContent = "Save AMC to Firestore";
+      $("saveButton").disabled = false;
       setMessage("");
     }
 
@@ -612,7 +618,7 @@
     }
 
     /* =========================================================
-       EVENTS AND INITIALIZATION  (no auth gate)
+       INITIALIZATION
     ========================================================= */
 
     $("amcForm").addEventListener("submit", saveRecord);
@@ -623,17 +629,23 @@
     async function startPage() {
       try {
         $("saveButton").disabled = false;
-        $("connection").textContent = "AMC master loaded from Firestore (login disabled).";
 
         const options = $("customerOptions");
         options.replaceChildren();
 
-        const customers = await getCustomerList();
+        try {
+          const customers = await getCustomerList();
 
-        [...customers].forEach(name => options.add(new Option(name, name)));
+          [...customers].forEach(name => addCustomerOption(name));
+        } catch (customerError) {
+          console.warn("Customer list unavailable:", customerError);
+        }
 
         clearForm();
         await reload();
+
+        $("connection").textContent =
+          `AMC master ready. ${records.length} contract(s) loaded from Firestore.`;
       } catch (error) {
         console.error(error);
         $("connection").textContent = "Unable to load AMC data: " + error.message;

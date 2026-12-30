@@ -447,881 +447,1101 @@ button:disabled {
 </style>
 </head>
 <body>
-  <!-- Background gradient -->
+
+  <!-- BACKGROUND -->
   <div class="quote-setup-gradient"></div>
 
-  <!-- Sticky header -->
+  <!-- HEADER -->
   <header>
     <div class="header-inner">
-      <button class="back-btn" onclick="history.back()">← Back</button>
-      <div class="header-title">Service Visit Form</div>
+
+      <button
+        type="button"
+        class="back-btn"
+        onclick="history.back()"
+      >
+        ← Back
+      </button>
+
+      <div class="header-title">
+        Service Visit Form
+      </div>
+
     </div>
   </header>
 
-  <!-- Main shell -->
+  <!-- MAIN CONTENT -->
   <div class="quote-setup-shell">
+
     <div class="container">
-  <h2><img src="../images/istosmini.png" alt="ISTOS Logo" style="width:28px; height:28px; vertical-align:middle; margin-right:8px;" />Log Service Visit</h2>
-      
-<!-- EQUIPMENT IDENTIFICATION SECTION -->
-<div class="equipment-identification">
 
-  <h3>🔬 Equipment Identification</h3>
+      <h2>
+        <img
+          src="../images/istosmini.png"
+          alt="ISTOS Logo"
+          style="width:28px;height:28px;object-fit:contain;"
+        >
+        Log Service Visit
+      </h2>
 
-  <!-- Equipment Name -->
-  <div class="form-group">
-    <label for="equipmentName">Equipment Name *</label>
+      <!-- SERVICE VISIT FORM -->
 
-    <select
-      id="equipmentName"
-      name="equipmentName"
-      required
-    >
-      <option value="">Select Equipment</option>
-    </select>
-  </div>
+      <form id="serviceVisitForm">
 
-  <!-- Equipment Model -->
-  <div class="form-group">
-    <label for="equipmentModel">Equipment Model *</label>
+        <!-- EQUIPMENT IDENTIFICATION -->
 
-    <select
-      id="equipmentModel"
-      name="equipmentModel"
-      required
-      disabled
-    >
-      <option value="">Select Equipment First</option>
-    </select>
-  </div>
+        <div
+          class="equipment-identification"
+          style="grid-column:1/-1;"
+        >
 
-  <!-- Manufacturer / OEM -->
-  <div class="form-group">
-    <label for="equipmentOEM">Manufacturer / OEM</label>
+          <h3>🔬 Equipment Identification</h3>
 
-    <input
-      type="text"
-      id="equipmentOEM"
-      name="equipmentOEM"
-      placeholder="Automatically populated"
-      readonly
-    />
-  </div>
+          <div class="form-group">
 
-</div>
+            <label for="equipmentName">
+              Equipment Name *
+            </label>
 
-      
-       
-        <input 
-          id="hospitalName" 
-          name="hospitalName" 
-          type="text" 
-          placeholder="🏥 Hospital Name (where service was performed)" 
-          required
-          style="grid-column: span 2;"
-        />
+            <select
+              id="equipmentName"
+              name="equipmentName"
+              required
+            >
+              <option value="">
+                Select Equipment
+              </option>
+            </select>
 
-        <!-- Serial Number Dropdown -->
-        <div style="margin-bottom:12px;">
-          <label for="serialDropdown" style="display:block; font-size:0.85rem; color:#555; margin-bottom:4px;">Equipment Serial Number</label>
-          <select 
-            id="serialDropdown" 
-            name="instrumentSerial" 
-            required 
-            style="width:100%; padding:8px 12px; border:1px solid #ccc; border-radius:6px; font-size:0.95rem; background-color:#fff; color:#333;"
+          </div>
+
+          <div class="form-group">
+
+            <label for="equipmentModel">
+              Equipment Model *
+            </label>
+
+            <select
+              id="equipmentModel"
+              name="equipmentModel"
+              required
+              disabled
+            >
+              <option value="">
+                Select Equipment First
+              </option>
+            </select>
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="equipmentOEM">
+              Manufacturer / OEM
+            </label>
+
+            <input
+              type="text"
+              id="equipmentOEM"
+              name="equipmentOEM"
+              placeholder="Automatically populated"
+              readonly
+            >
+
+          </div>
+
+        </div>
+
+        <!-- CUSTOMER SELECTION -->
+
+        <div
+          class="form-group customer-selection"
+          style="grid-column:1/-1;"
+        >
+
+          <label for="hospitalName">
+            🏥 Hospital / Customer Name *
+          </label>
+
+          <input
+            type="text"
+            id="hospitalName"
+            name="hospitalName"
+            list="customerOptions"
+            placeholder="Search or select customer..."
+            autocomplete="off"
+            required
           >
-            <option value="">Select Serial Number</option>
-            <option value="__new">+ Enter New Serial</option>
-          </select>
-        </div>
-        
-        <!-- New Serial Input (hidden) -->
-        <div id="newSerialWrapper" style="margin-bottom:12px; display:none;">
-          <label for="newSerialInput" style="display:block; font-size:0.85rem; color:#555; margin-bottom:4px;">Enter New Serial Number</label>
-          <input 
-            id="newSerialInput" 
-            name="newSerialInput" 
-            type="text" 
-            placeholder="Enter New Serial Number" 
-            style="width:100%; padding:8px 12px; border:1px solid #ccc; border-radius:6px; font-size:0.95rem; color:#333;"
-          />
-        </div>
-        
-        <!-- Engineer Name -->
-        <div style="margin-bottom:12px;">
-          <label for="engineerName" style="display:block; font-size:0.85rem; color:#555; margin-bottom:4px;">Engineer Name</label>
-          <input 
-            id="engineerName" 
-            name="engineerName" 
-            type="text" 
-            readonly 
-            style="background-color:#FFD966; border:1px solid #ccc; padding:8px 12px; border-radius:6px; width:100%; font-weight:500; color:#333;"
-          />
-        </div>
-        
-        <!-- Date & Time -->
-        <div style="margin-bottom:12px;">
-          <label for="visitDateTime" style="display:block; font-size:0.85rem; color:#555; margin-bottom:4px;">Date & Time</label>
-          <input 
-            id="visitDateTime" 
-            name="visitDateTime" 
-            type="text" 
-            readonly 
-            style="background-color:#FFD966; border:1px solid #ccc; padding:8px 12px; border-radius:6px; width:100%; font-weight:500; color:#333;"
-          />
+
+          <datalist id="customerOptions"></datalist>
+
+          <small style="color:#64748b;font-size:12px;">
+            Start typing to find a customer.
+            New customer names can also be entered.
+          </small>
+
         </div>
 
-        <!-- Diagnostics -->
-        <textarea 
-          id="diagnostics" 
-          name="diagnostics" 
+        <!-- SERIAL NUMBER -->
+
+        <div class="form-group">
+
+          <label for="serialDropdown">
+            Equipment Serial Number *
+          </label>
+
+          <select
+            id="serialDropdown"
+            name="instrumentSerial"
+            required
+          >
+            <option value="">
+              Select Serial Number
+            </option>
+
+            <option value="__new">
+              + Enter New Serial
+            </option>
+          </select>
+
+        </div>
+
+        <!-- NEW SERIAL NUMBER -->
+
+        <div
+          id="newSerialWrapper"
+          class="form-group"
+          style="display:none;"
+        >
+
+          <label for="newSerialInput">
+            Enter New Serial Number
+          </label>
+
+          <input
+            id="newSerialInput"
+            name="newSerialInput"
+            type="text"
+            placeholder="Enter New Serial Number"
+          >
+
+        </div>
+
+        <!-- ENGINEER -->
+
+        <div class="form-group">
+
+          <label for="engineerName">
+            Engineer Name
+          </label>
+
+          <input
+            id="engineerName"
+            name="engineerName"
+            type="text"
+            readonly
+            style="background-color:#FFD966;"
+          >
+
+        </div>
+
+        <!-- DATE -->
+
+        <div class="form-group">
+
+          <label for="visitDateTime">
+            Date & Time
+          </label>
+
+          <input
+            id="visitDateTime"
+            name="visitDateTime"
+            type="text"
+            readonly
+            style="background-color:#FFD966;"
+          >
+
+        </div>
+
+        <!-- DIAGNOSTICS -->
+
+        <textarea
+          id="diagnostics"
+          name="diagnostics"
           placeholder="Diagnostics / Observations"
         ></textarea>
 
-        <!-- Actions Taken -->
-        <textarea 
-          id="actionsTaken" 
-          name="actionsTaken" 
+        <!-- ACTIONS -->
+
+        <textarea
+          id="actionsTaken"
+          name="actionsTaken"
           placeholder="Actions Taken / Resolution"
           required
         ></textarea>
 
-        <!-- Photo Upload -->
-        <label>Photos (optional):</label>
-        <div style="grid-column: span 2;">
-          <input 
-            id="photosInput" 
-            name="photosInput" 
-            type="file" 
-            accept="image/*" 
-            multiple 
-          />
-        </div>
-        <div id="photosPreview" class="photo-gallery"></div>
+        <!-- PHOTOS -->
 
-        <!-- Submit Button -->
-        <button type="submit">💾 Save Service Visit</button>
+        <div
+          class="form-group"
+          style="grid-column:1/-1;"
+        >
+
+          <label for="photosInput">
+            Photos (optional)
+          </label>
+
+          <input
+            id="photosInput"
+            name="photosInput"
+            type="file"
+            accept="image/*"
+            multiple
+          >
+
+        </div>
+
+        <div
+          id="photosPreview"
+          class="photo-gallery"
+        ></div>
+
+        <!-- SUBMIT -->
+
+        <button type="submit">
+          💾 Save Service Visit
+        </button>
+
       </form>
 
-      <!-- Equipment History Section -->
+      <!-- EQUIPMENT HISTORY -->
+
       <h3>Equipment History</h3>
-      <p class="section-note">Select equipment and serial number to view past service visits.</p>
-      
+
+      <p class="section-note">
+        Select equipment and serial number to view
+        past service visits.
+      </p>
+
       <div class="dropdown-group">
-        <!-- Equipment Dropdown -->
-        <label for="historyEquipmentName" class="dropdown-label">Equipment Name</label>
-        <select id="historyEquipmentName" class="styled-dropdown">
-          <option value="">🔍 Choose Equipment</option>
-          <!-- Equipment options populated here -->
+
+        <label
+          for="historyEquipmentName"
+          class="dropdown-label"
+        >
+          Equipment Name
+        </label>
+
+        <select
+          id="historyEquipmentName"
+          class="styled-dropdown"
+        >
+          <option value="">
+            🔍 Choose Equipment
+          </option>
         </select>
+
       </div>
-        
-      <input 
-        id="historyHospitalName" 
-        type="text" 
-        placeholder="🏥 Filter by Hospital (optional)" 
-        style="margin-bottom:1rem;padding:0.75rem;border:1px solid #e2e8f0;border-radius:8px;"
-      />      
-     
+
+      <!-- HOSPITAL FILTER -->
+
+      <input
+        id="historyHospitalName"
+        type="text"
+        placeholder="🏥 Filter by Hospital (optional)"
+        style="margin-bottom:1rem;"
+      >
+
       <div class="dropdown-group">
-        <!-- Serial Dropdown -->
-        <label for="historySerial" class="dropdown-label">Serial Number</label>
-        <select id="historySerial" class="styled-dropdown">
-          <option value="">🔍 Choose Serial Number</option>
-          <!-- Serial options populated dynamically -->
+
+        <label
+          for="historySerial"
+          class="dropdown-label"
+        >
+          Serial Number
+        </label>
+
+        <select
+          id="historySerial"
+          class="styled-dropdown"
+        >
+          <option value="">
+            🔍 Choose Serial Number
+          </option>
         </select>
-      </div>
-      
-      <ul id="historyList" class="history-list"></ul>
 
-      <!-- LIGHTBOX MODAL -->
-      <div id="photoLightbox" class="lightbox">
-        <span class="close">&times;</span>
-        <img class="lightbox-content" id="lightboxImage" />
-        <div id="lightboxCaption"></div>
       </div>
 
-<script type="module">
-  import { 
-    auth, 
-    db, 
-    onAuthStateChanged,
-    collection, 
-    getDocs 
-  } from "../js/firebase.js";
-  
-  import { initServiceForm } from "../js/istosService.js";
+      <ul
+        id="historyList"
+        class="history-list"
+      ></ul>
 
-  // GLOBAL STATE
-  let currentGallery = [];
-  let currentIndex = 0;
-  let startX = 0;
-  let endX = 0;
+    </div>
 
-  // SPINNER UTILITIES
-  function showSpinner() {
-    const spinner = document.getElementById("loadingSpinner");
-    const submitBtn = document.querySelector("#serviceVisitForm button[type='submit']");
-    if (spinner) spinner.style.display = "flex";
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Saving...";
-    }
-  }
+  </div>
 
-  function hideSpinner() {
-    const spinner = document.getElementById("loadingSpinner");
-    const submitBtn = document.querySelector("#serviceVisitForm button[type='submit']");
-    if (spinner) spinner.style.display = "none";
-    if (submitBtn) {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "💾 Save Service Visit";
-    }
-  }
+  <!-- PHOTO LIGHTBOX -->
 
-  // 🔍 FIRESTORE HELPERS
-  async function getEquipmentHistory(serial) {
-    console.log("📜 Fetching history for serial:", serial);
-    try {
-      const snapshot = await getDocs(collection(db, "serviceVisits"));
-      const history = snapshot.docs
-        .map(doc => ({ id: doc.id, ...doc.data() }))
-        .filter(visit => visit.instrumentSerial === serial)
-        .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
-      
-      console.log(`✅ Found ${history.length} visits for ${serial}`);
-      return history;
-    } catch (error) {
-      console.error("❌ Error fetching history:", error);
-      return [];
-    }
-  }
+  <div id="photoLightbox" class="lightbox">
 
-  async function getSerialsForEquipment(equipmentName) {
-    console.log("🔍 Fetching serials for:", equipmentName);
-    try {
-      const snapshot = await getDocs(collection(db, "serviceVisits"));
-      const serials = [...new Set(
-        snapshot.docs
-          .map(doc => doc.data())
-          .filter(visit => String(visit.equipmentName || '').trim() === String(equipmentName).trim())
-          .map(visit => visit.instrumentSerial)
-          .filter(serial => serial && String(serial).trim())
-      )].sort();
-      
-      console.log(`✅ Found ${serials.length} serials for "${equipmentName}":`, serials);
-      return serials;
-    } catch (error) {
-      console.error("❌ Error fetching serials:", error);
-      return [];
-    }
-  }
+    <span class="close">&times;</span>
 
-  function populateSerialDropdown(dropdownId, serials) {
-    const dropdown = document.getElementById(dropdownId);
-    if (!dropdown) {
-      console.error("❌ Dropdown not found:", dropdownId);
-      return;
+    <img
+      class="lightbox-content"
+      id="lightboxImage"
+      alt="Service Visit Photo"
+    >
+
+    <div id="lightboxCaption"></div>
+
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+
+  <script type="module">
+
+    import {
+      auth,
+      db,
+      onAuthStateChanged,
+      collection,
+      getDocs
+    } from "../js/firebase.js";
+
+    import {
+      initServiceForm
+    } from "../js/istosService.js";
+
+    import {
+      initCustomerList
+    } from "../js/customer-list.js";
+
+
+    /* ==========================================
+       UTILITIES
+    ========================================== */
+
+    const byId = id => document.getElementById(id);
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(
+        /[&<>"']/g,
+        character => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        })[character]
+      );
     }
 
-    dropdown.innerHTML = '<option value="">Select Serial Number</option>';
-    
-    serials.slice(0, 50).sort().forEach(serial => {
-      const option = document.createElement("option");
-      option.value = serial;
-      option.textContent = serial;
-      dropdown.appendChild(option);
-    });
 
-    const newOption = document.createElement("option");
-    newOption.value = "__new";
-    newOption.textContent = `+ Add New (${serials.length} existing)`;
-    dropdown.appendChild(newOption);
-    
-    console.log(`✅ Populated "${dropdownId}" with ${serials.length} serials`);
-  }
+    /* ==========================================
+       EQUIPMENT MASTER
+    ========================================== */
 
-  // 🏆 MAIN HISTORY RENDERING
-  function renderHistory(history) {
-    const list = document.getElementById("historyList");
-    if (!list) return;
+    const equipmentMaster = {
 
-    list.innerHTML = history.length 
-      ? ""
-      : '<li style="text-align:center;padding:3rem;color:var(--text-muted);">No service history found</li>';
+      "Grossing Station": {
+        models: ["LABGROSS"],
+        oem: "Fillet Engineering Services"
+      },
 
-    history.forEach((visit, index) => {
-      const li = createVisitCard(visit, index);
-      list.appendChild(li);
-    });
-  }
+      "Tissue Embedding Centre": {
+        models: ["ES 1060"],
+        oem: "ISTOS MEDICAL"
+      },
 
-  // 🧩 BUILD VISIT CARD
-  function createVisitCard(visit, index) {
-    const li = document.createElement("li");
-    li.className = "history-item";
-    li.dataset.visitId = visit.id || `visit-${index}`;
-    
-    li.style.cssText = `
-      margin-bottom: 1.75rem;
-      padding: 1.5rem;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-      max-width: 100%;
-      overflow: visible;
-      transition: all 0.2s ease;
-    `;
+      "Tissue Flotation Bath": {
+        models: ["TFB 1100", "TFB 1300"],
+        oem: "ISTOS MEDICAL"
+      },
 
-    li.innerHTML = createVisitHeader(visit) + createVisitContent(visit);
-    attachVisitInteractions(li, visit);
-    
-    return li;
-  }
+      "Slide Drying Table": {
+        models: ["SDT 1300"],
+        oem: "ISTOS MEDICAL"
+      },
 
-  // 📊 VISIT HEADER
-  function createVisitHeader(visit) {
-    const date = visit.createdAt?.toDate?.()?.toLocaleString() || 'Unknown date';
-    return `
-      <div style="margin-bottom:1rem;padding-bottom:1rem;border-bottom:2px solid rgba(59,130,246,0.1);">
-        <div style="font-size:1.1rem;font-weight:600;margin-bottom:0.25rem;color:var(--text-main);">${date}</div>
-        <div style="color:var(--text-muted);font-size:0.9rem;">
-          👨‍🔧 ${visit.engineerName || 'Unknown Engineer'} • 🔢 ${visit.instrumentSerial || 'N/A'}
-        </div>
-      </div>
-    `;
-  }
+      "Cryostat": {
+        models: ["650+", "750+"],
+        oem: "ISTOS MEDICAL"
+      },
 
-  // 📝 VISIT CONTENT
-  function createVisitContent(visit) {
-    let html = `
-      <div style="margin-bottom:1.5rem;">
-        ${createExpandableSectionHTML("🔍 Diagnostics", visit.diagnostics || "No diagnostics recorded")}
-        ${createExpandableSectionHTML("🔧 Actions Taken", visit.actionsTaken || "No actions recorded")}
-      </div>
-    `;
+      "Bone Band Saw": {
+        models: ["DB220"],
+        oem: "ISTOS MEDICAL"
+      },
 
-    html += visit.photos?.length 
-      ? createPhotoGalleryHTML(visit)
-      : createNoPhotosPlaceholderHTML();
+      "Diamond Band Saw": {
+        models: ["EXAKT"],
+        oem: "EXAKT"
+      },
 
-    return html;
-  }
+      "Meat and Bone Band Saw": {
+        models: ["ADE Robusta"],
+        oem: "ROBUSTA"
+      },
 
-  // 🔍 EXPANDABLE SECTION (Fixed HTML)
-  function createExpandableSectionHTML(title, content) {
-    const isLong = (content || '').length > 150;
-    return `
-      <div class="expandable-section" data-content="${title.toLowerCase().replace(/\s+/g, '-')}" style="margin-bottom:1.25rem;border:1px solid rgba(148,163,184,0.2);border-radius:12px;overflow:hidden;">
-        <div class="section-header" style="
-          padding:1rem 1.25rem;background:rgba(59,130,246,0.08);font-weight:600;font-size:0.95rem;
-          cursor:${isLong ? 'pointer' : 'default'};display:flex;align-items:center;gap:0.75rem;
-          user-select:none;border-bottom:1px solid rgba(148,163,184,0.1);border-radius:8px 8px 0 0;
-        ">${title} ${isLong ? '▼' : ''}</div>
-        <div class="section-content" style="
-          padding:1.25rem;background:white;color:var(--text-main);line-height:1.6;font-size:0.9rem;
-          border-radius:0 0 8px 8px;${isLong ? 'max-height:120px;overflow:hidden;' : ''}
-        ">${escapeHtml(content)}</div>
-      </div>
-    `;
-  }
+      "Tissue Processors": {
+        models: [
+          "TP 300",
+          "ETP",
+          "EFTP",
+          "ETP Plus",
+          "EFTP Plus"
+        ],
+        oem: "INTELSINT"
+      },
 
-  // 🖼️ PHOTO GALLERY (FIXED - No undefined idx)
-  function createPhotoGalleryHTML(visit) {
-    let photoHtml = '';
-    const photosToShow = (visit.photos || []).slice(0, 4);
-    const visitId = visit.id || `visit-${Date.now()}`;
-    
-    photosToShow.forEach((url, idx) => {
-      if (typeof url === 'string' && url.startsWith('http')) {
-        photoHtml += `
-          <img src="${url}" alt="Photo ${idx + 1}" class="history-photo" 
-               data-visit-id="${visitId}"
-               style="width:85px;height:85px;object-fit:cover;border:2px solid #e2e8f0;border-radius:12px;cursor:pointer;transition:all 0.25s ease;box-shadow:0 4px 12px rgba(0,0,0,0.1);flex-shrink:0;"
-               loading="lazy">
+      "Autostainer with Coverslipper": {
+        models: ["CVR"],
+        oem: "INTELSINT"
+      },
+
+      "Automated Slide Stainer": {
+        models: ["AUS2"],
+        oem: "INTELSINT"
+      },
+
+      "Microtomes": {
+        models: [
+          "pfm Rotary 3004 M",
+          "pfm Rotary 3005 E",
+          "pfm Rotary 3006 EM"
+        ],
+        oem: "PFM Medical"
+      },
+
+      "pfm Waterbath": {
+        models: ["1000"],
+        oem: "PFM Medical"
+      },
+
+      "pfm Paraffin Remover": {
+        models: ["CTS 500"],
+        oem: "PFM Medical"
+      },
+
+      "pfm Stretching Table": {
+        models: ["1100"],
+        oem: "PFM Medical"
+      },
+
+      "Solvent Recycling System": {
+        models: ["miniprocycler"],
+        oem: "BR Instruments"
+      },
+
+      "BenchTop Portable Cryostat": {
+        models: ["2212 Starlet"],
+        oem: "BRIGHT Instruments"
+      },
+
+      "Laser Printer Cassette": {
+        models: ["LPC Patholab"],
+        oem: "PATHOLAB"
+      },
+
+      "Laser Printer Slide": {
+        models: ["LPS Patholab"],
+        oem: "PATHOLAB"
+      },
+
+      "FORMADOSE": {
+        models: ["FMD4013"],
+        oem: "ULS"
+      },
+
+      "Formaldemeter htV": {
+        models: ["Formaldemeter 400"],
+        oem: "PPM Technology"
+      },
+
+      "Digital Pathology Scanner": {
+        models: ["Glissando 20SL"],
+        oem: "Objective Imaging"
+      },
+
+      "Automatic Slide Labelling": {
+        models: ["SlideBel Duo"],
+        oem: "RUSHABH"
+      },
+
+      "Pro Cyt Centrifuge": {
+        models: ["PrO-Cyt Centurion"],
+        oem: "CENTURION"
+      }
+
+    };
+
+
+    /* ==========================================
+       DROPDOWN HELPERS
+    ========================================== */
+
+    function populateSelect(
+      element,
+      values,
+      placeholder
+    ) {
+
+      element.replaceChildren();
+
+      element.add(new Option(placeholder, ""));
+
+      values.forEach(value => {
+        element.add(new Option(value, value));
+      });
+
+    }
+
+
+    /* ==========================================
+       EQUIPMENT DROPDOWNS
+    ========================================== */
+
+    function initializeEquipmentDropdowns() {
+
+      const equipment = byId("equipmentName");
+      const model = byId("equipmentModel");
+      const oem = byId("equipmentOEM");
+
+      const equipmentNames =
+        Object.keys(equipmentMaster).sort();
+
+      populateSelect(
+        equipment,
+        equipmentNames,
+        "Select Equipment"
+      );
+
+      populateSelect(
+        byId("historyEquipmentName"),
+        equipmentNames,
+        "Choose Equipment"
+      );
+
+      equipment.addEventListener("change", () => {
+
+        const selected = equipment.value;
+        const details = equipmentMaster[selected];
+
+        populateSelect(
+          model,
+          details?.models || [],
+          "Select Model"
+        );
+
+        model.disabled = !details;
+        oem.value = "";
+
+        populateSerialDropdown(
+          "serialDropdown",
+          [],
+          true
+        );
+
+      });
+
+      model.addEventListener("change", () => {
+
+        const details =
+          equipmentMaster[equipment.value];
+
+        oem.value =
+          model.value && details
+            ? details.oem
+            : "";
+
+      });
+
+    }
+
+
+    /* ==========================================
+       FIRESTORE HISTORY
+    ========================================== */
+
+    async function fetchServiceVisits() {
+
+      const snapshot = await getDocs(
+        collection(db, "serviceVisits")
+      );
+
+      return snapshot.docs.map(document => ({
+        id: document.id,
+        ...document.data()
+      }));
+
+    }
+
+
+    async function getEquipmentHistory(serial) {
+
+      try {
+
+        const visits = await fetchServiceVisits();
+
+        return visits
+          .filter(visit =>
+            visit.instrumentSerial === serial
+          )
+          .sort((a, b) =>
+            (b.createdAt?.toMillis?.() || 0) -
+            (a.createdAt?.toMillis?.() || 0)
+          );
+
+      } catch (error) {
+
+        console.error(
+          "Error loading service history:",
+          error
+        );
+
+        return [];
+
+      }
+
+    }
+
+
+    async function getSerialsForEquipment(name) {
+
+      try {
+
+        const visits = await fetchServiceVisits();
+
+        return [
+          ...new Set(
+            visits
+              .filter(visit =>
+                String(visit.equipmentName || "").trim() ===
+                String(name).trim()
+              )
+              .map(visit => visit.instrumentSerial)
+              .filter(Boolean)
+          )
+        ].sort();
+
+      } catch (error) {
+
+        console.error(error);
+        return [];
+
+      }
+
+    }
+
+
+    function populateSerialDropdown(
+      dropdownId,
+      serials,
+      allowNew = false
+    ) {
+
+      const dropdown = byId(dropdownId);
+
+      if (!dropdown) return;
+
+      populateSelect(
+        dropdown,
+        serials,
+        "Select Serial Number"
+      );
+
+      if (allowNew) {
+
+        dropdown.add(
+          new Option("+ Enter New Serial", "__new")
+        );
+
+      }
+
+    }
+
+
+    /* ==========================================
+       SERVICE HISTORY DISPLAY
+    ========================================== */
+
+    let currentHistory = [];
+
+    function renderHistory(history) {
+
+      const list = byId("historyList");
+
+      list.replaceChildren();
+
+      if (!history.length) {
+
+        const item = document.createElement("li");
+
+        item.textContent = "No service history found.";
+
+        item.style.cssText =
+          "text-align:center;padding:2rem;color:#64748b;";
+
+        list.appendChild(item);
+
+        return;
+
+      }
+
+      history.forEach(visit => {
+
+        const item = document.createElement("li");
+
+        item.className = "history-item";
+
+        item.style.cssText = `
+          margin-bottom:1.5rem;
+          padding:1.5rem;
+          border:1px solid #e2e8f0;
+          border-radius:12px;
+          background:#f8fafc;
         `;
-      }
-    });
 
-    const morePhotos = (visit.photos || []).length - 4;
-    const moreBtn = morePhotos > 0 ? `
-      <button class="gallery-more-btn" data-visit-id="${visitId}" style="
-        padding:0.75rem 1.25rem;background:linear-gradient(135deg,#3b82f6,#22c1c3);
-        color:white;border:none;border-radius:25px;cursor:pointer;font-size:0.9rem;font-weight:600;
-        transition:all 0.2s ease;min-width:140px;height:85px;display:flex;align-items:center;justify-content:center;
-      ">+${morePhotos} photos</button>
-    ` : '';
+        const date =
+          visit.createdAt?.toDate?.()?.toLocaleString() ||
+          visit.visitDateTime ||
+          "Unknown date";
 
-    return `
-      <div class="visit-gallery" data-visit-id="${visitId}" style="
-        display:flex;flex-wrap:wrap;gap:0.75rem;padding:1.25rem;background:rgba(248,250,252,0.6);
-        border-radius:12px;border:1px solid rgba(148,163,184,0.2);margin-top:1rem;
-      ">
-        ${photoHtml}${moreBtn}
-      </div>
-    `;
-  }
+        item.innerHTML = `
+          <div style="margin-bottom:1rem;">
 
-  // 📷 NO PHOTOS
-  function createNoPhotosPlaceholderHTML() {
-    return `
-      <div style="padding:1.5rem;color:var(--text-muted);font-style:italic;text-align:center;background:rgba(248,250,252,0.5);border-radius:12px;border:2px dashed rgba(148,163,184,0.3);margin-top:1rem;">
-        📷 No photos attached
-      </div>
-    `;
-  }
+            <strong>${escapeHtml(date)}</strong>
 
-  // 🎯 ATTACH INTERACTIONS
-  function attachVisitInteractions(li, visit) {
-    // Expandable sections
-    li.querySelectorAll('.section-header').forEach(header => {
-      header.addEventListener('click', function() {
-        const content = this.parentNode.querySelector('.section-content');
-        const isExpanded = content.style.maxHeight === 'none' || !content.style.maxHeight;
-        
-        content.style.maxHeight = isExpanded ? '120px' : 'none';
-        content.style.overflow = isExpanded ? 'hidden' : 'visible';
-        const arrow = this.textContent.includes('▼') ? '▲' : '▼';
-        this.innerHTML = this.innerHTML.replace(/[▼▲]/g, '') + arrow;
+            <p>
+              ${escapeHtml(visit.hospitalName || "")}
+            </p>
+
+            <small>
+              Engineer:
+              ${escapeHtml(visit.engineerName || "")}
+              |
+              Serial:
+              ${escapeHtml(visit.instrumentSerial || "")}
+            </small>
+
+          </div>
+
+          <details>
+            <summary>🔍 Diagnostics</summary>
+            <p>${escapeHtml(visit.diagnostics || "")}</p>
+          </details>
+
+          <details>
+            <summary>🔧 Actions Taken</summary>
+            <p>${escapeHtml(visit.actionsTaken || "")}</p>
+          </details>
+        `;
+
+        const gallery = document.createElement("div");
+
+        gallery.className = "visit-gallery";
+
+        const photos = Array.isArray(visit.photos)
+          ? visit.photos
+          : [];
+
+        photos.forEach((url, index) => {
+
+          const image = document.createElement("img");
+
+          image.src = url;
+          image.alt = `Service photo ${index + 1}`;
+          image.className = "history-photo";
+          image.loading = "lazy";
+
+          image.addEventListener("click", () => {
+            openGallery(photos, index);
+          });
+
+          gallery.appendChild(image);
+
+        });
+
+        item.appendChild(gallery);
+        list.appendChild(item);
+
       });
-    });
 
-    // Photos & gallery buttons
-    li.querySelectorAll('.history-photo, .gallery-more-btn').forEach(el => {
-      el.addEventListener('click', function() {
-        currentGallery = visit.photos || [];
-        currentIndex = 0;
-        if (currentGallery.length > 0) {
-          openLightbox(currentGallery[0], `${visit.engineerName || 'Service'} - Full gallery (${currentGallery.length} photos)`);
+    }
+
+
+    /* ==========================================
+       HOSPITAL HISTORY FILTER
+    ========================================== */
+
+    function filterHistory() {
+
+      const search =
+        byId("historyHospitalName")
+          .value
+          .trim()
+          .toLowerCase();
+
+      const filtered = currentHistory.filter(visit =>
+        String(visit.hospitalName || "")
+          .toLowerCase()
+          .includes(search)
+      );
+
+      renderHistory(filtered);
+
+    }
+
+
+    /* ==========================================
+       PHOTO LIGHTBOX
+    ========================================== */
+
+    let currentGallery = [];
+    let currentIndex = 0;
+    let startX = 0;
+
+    function showGalleryPhoto(index) {
+
+      if (!currentGallery.length) return;
+
+      currentIndex =
+        (index + currentGallery.length) %
+        currentGallery.length;
+
+      const lightbox = byId("photoLightbox");
+
+      byId("lightboxImage").src =
+        currentGallery[currentIndex];
+
+      byId("lightboxCaption").textContent =
+        `Photo ${currentIndex + 1} of ${currentGallery.length}`;
+
+      lightbox.style.display = "block";
+
+    }
+
+
+    function openGallery(photos, index = 0) {
+
+      currentGallery = photos;
+      showGalleryPhoto(index);
+
+    }
+
+
+    function closeGallery() {
+
+      byId("photoLightbox").style.display = "none";
+
+    }
+
+
+    function initializeLightbox() {
+
+      const lightbox = byId("photoLightbox");
+
+      document.querySelector(".close")
+        .addEventListener("click", closeGallery);
+
+      lightbox.addEventListener("click", event => {
+
+        if (event.target === lightbox) {
+          closeGallery();
         }
-      });
-    });
 
-    // Photo hover effects
-    li.querySelectorAll('.history-photo').forEach(img => {
-      img.addEventListener('mouseenter', () => {
-        img.style.transform = 'scale(1.08)';
-        img.style.borderColor = '#3b82f6';
-      });
-      img.addEventListener('mouseleave', () => {
-        img.style.transform = 'scale(1)';
-        img.style.borderColor = '#e2e8f0';
-      });
-    });
-  }
-
-  // 🔒 SECURITY: HTML Escape
-  function escapeHtml(text) {
-    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-    return text?.toString().replace(/[&<>"']/g, m => map[m]) || '';
-  }
-
-  // 🖼️ LIGHTBOX FUNCTIONS
-  function openLightbox(url, captionText) {
-    const lightbox = document.getElementById("photoLightbox");
-    const lightboxImg = document.getElementById("lightboxImage");
-    const caption = document.getElementById("lightboxCaption");
-    if (!lightbox || !lightboxImg || !caption) return;
-
-    lightbox.style.display = "block";
-    lightboxImg.src = url;
-    caption.textContent = captionText;
-  }
-
-  function closeLightbox() {
-    const lightbox = document.getElementById("photoLightbox");
-    if (lightbox) lightbox.style.display = "none";
-  }
-
-  function initLightboxHandlers() {
-    const closeBtn = document.querySelector(".close");
-    if (closeBtn) closeBtn.addEventListener("click", closeLightbox);
-
-    const lightbox = document.getElementById("photoLightbox");
-    if (lightbox) {
-      lightbox.addEventListener("click", (e) => {
-        if (e.target === lightbox) closeLightbox();
       });
 
-      lightbox.addEventListener("touchstart", (e) => {
-        startX = e.changedTouches[0].screenX;
-      });
-      lightbox.addEventListener("touchend", (e) => {
-        endX = e.changedTouches[0].screenX;
-        handleSwipe();
-      });
-    }
+      document.addEventListener("keydown", event => {
 
-    document.addEventListener("keydown", (e) => {
-      const lightbox = document.getElementById("photoLightbox");
-      if (lightbox?.style.display === "block" && currentGallery.length > 0) {
-        switch(e.key) {
-          case "ArrowRight":
-            currentIndex = (currentIndex + 1) % currentGallery.length;
-            openLightbox(currentGallery[currentIndex], `Photo ${currentIndex + 1}`);
-            break;
-          case "ArrowLeft":
-            currentIndex = (currentIndex - 1 + currentGallery.length) % currentGallery.length;
-            openLightbox(currentGallery[currentIndex], `Photo ${currentIndex + 1}`);
-            break;
-          case "Escape":
-            closeLightbox();
-            break;
+        if (lightbox.style.display !== "block") return;
+
+        if (event.key === "Escape") {
+          closeGallery();
         }
-      }
-    });
-  }
 
-  function handleSwipe() {
-    const threshold = 50;
-    const lightbox = document.getElementById("photoLightbox");
-    if (lightbox?.style.display === "block" && currentGallery.length > 0) {
-      if (endX - startX > threshold) {
-        currentIndex = (currentIndex - 1 + currentGallery.length) % currentGallery.length;
-        openLightbox(currentGallery[currentIndex], `Photo ${currentIndex + 1}`);
-      } else if (startX - endX > threshold) {
-        currentIndex = (currentIndex + 1) % currentGallery.length;
-        openLightbox(currentGallery[currentIndex], `Photo ${currentIndex + 1}`);
-      }
-    }
-  }
+        if (event.key === "ArrowRight") {
+          showGalleryPhoto(currentIndex + 1);
+        }
 
-  // 📸 PHOTO UPLOAD PREVIEW
-  function initPhotoPreview() {
-    const photosInput = document.getElementById("photosInput");
-    const photosPreview = document.getElementById("photosPreview");
-    
-    if (photosInput && photosPreview) {
-      photosInput.addEventListener("change", (e) => {
-        photosPreview.innerHTML = "";
-        Array.from(e.target.files).slice(0, 8).forEach((file) => {
-          const img = document.createElement("img");
-          img.src = URL.createObjectURL(file);
-          img.alt = file.name;
-          img.style.cssText = "width:100px;height:100px;object-fit:cover;border-radius:8px;margin:0.25rem;cursor:pointer;border:2px solid #e2e8f0;";
-          img.onclick = () => URL.revokeObjectURL(img.src);
-          photosPreview.appendChild(img);
-        });
+        if (event.key === "ArrowLeft") {
+          showGalleryPhoto(currentIndex - 1);
+        }
+
       });
+
+      lightbox.addEventListener(
+        "touchstart",
+        event => {
+
+          startX =
+            event.changedTouches[0].screenX;
+
+        },
+        { passive: true }
+      );
+
+      lightbox.addEventListener(
+        "touchend",
+        event => {
+
+          const endX =
+            event.changedTouches[0].screenX;
+
+          const difference = endX - startX;
+
+          if (Math.abs(difference) < 50) return;
+
+          showGalleryPhoto(
+            currentIndex + (difference < 0 ? 1 : -1)
+          );
+
+        },
+        { passive: true }
+      );
+
     }
-  }
 
 
-  // ISTOS MEDICAL EQUIPMENT MASTER
+    /* ==========================================
+       MAIN INITIALIZATION
+    ========================================== */
 
-const equipmentMaster = {
+    let initialized = false;
 
-  "Grossing Station": {
-    models: ["LABGROSS"],
-    oem: "Fillet Engineering Services"
-  },
+    onAuthStateChanged(auth, async user => {
 
-  "Tissue Embedding Centre": {
-    models: ["ES 1060"],
-    oem: "ISTOS MEDICAL"
-  },
+      if (!user) {
 
-  "Tissue Flotation Bath": {
-    models: ["TFB 1100", "TFB 1300"],
-    oem: "ISTOS MEDICAL"
-  },
+        window.location.href = "../login.html";
+        return;
 
-  "Slide Drying Table": {
-    models: ["SDT 1300"],
-    oem: "ISTOS MEDICAL"
-  },
+      }
 
-  "Cryostat": {
-    models: ["650+", "750+"],
-    oem: "ISTOS MEDICAL"
-  },
+      if (initialized) return;
+      initialized = true;
 
-  "Bone Band Saw": {
-    models: ["DB220"],
-    oem: "ISTOS MEDICAL"
-  },
+      try {
 
-  "Diamond Band Saw": {
-    models: ["EXAKT"],
-    oem: "EXAKT"
-  },
+        // Initialize customer master dropdown
+        initCustomerList();
 
-  "Meat and Bone Band Saw": {
-    models: ["ADE Robusta"],
-    oem: "ROBUSTA"
-  },
+        // Initialize existing service-saving logic
+        initServiceForm();
 
-  "Tissue Processors": {
-    models: [
-      "TP 300",
-      "ETP",
-      "EFTP",
-      "ETP Plus",
-      "EFTP Plus"
-    ],
-    oem: "INTELSINT"
-  },
+        // Initialize equipment master
+        initializeEquipmentDropdowns();
 
-  "Autostainer with Coverslipper": {
-    models: ["CVR"],
-    oem: "INTELSINT"
-  },
+        // Engineer name
+        byId("engineerName").value =
+          user.displayName ||
+          user.email?.split("@")[0] ||
+          "";
 
-  "Automated Slide Stainer": {
-    models: ["AUS2"],
-    oem: "INTELSINT"
-  },
+        // Date and time
+        byId("visitDateTime").value =
+          new Date().toLocaleString();
 
-  "Microtomes": {
-    models: [
-      "pfm Rotary 3004 M",
-      "pfm Rotary 3005 E",
-      "pfm Rotary 3006 EM"
-    ],
-    oem: "PFM Medical"
-  },
+        // Equipment serial numbers
+        byId("equipmentName")
+          .addEventListener("change", async event => {
 
-  "pfm Waterbath": {
-    models: ["1000"],
-    oem: "PFM Medical"
-  },
+            const equipmentName =
+              event.target.value.trim();
 
-  "pfm Paraffin Remover": {
-    models: ["CTS 500"],
-    oem: "PFM Medical"
-  },
+            const serials = equipmentName
+              ? await getSerialsForEquipment(equipmentName)
+              : [];
 
-  "pfm Stretching Table": {
-    models: ["1100"],
-    oem: "PFM Medical"
-  },
+            populateSerialDropdown(
+              "serialDropdown",
+              serials,
+              true
+            );
 
-  "Solvent Recycling System": {
-    models: ["miniprocycler"],
-    oem: "BR Instruments"
-  },
+          });
 
-  "BenchTop Portable Cryostat": {
-    models: ["2212 Starlet"],
-    oem: "BRIGHT Instruments"
-  },
+        // New serial number
+        byId("serialDropdown")
+          .addEventListener("change", event => {
 
-  "Laser Printer Cassette": {
-    models: ["LPC Patholab"],
-    oem: "PATHOLAB"
-  },
+            const isNew =
+              event.target.value === "__new";
 
-  "Laser Printer Slide": {
-    models: ["LPS Patholab"],
-    oem: "PATHOLAB"
-  },
+            byId("newSerialWrapper").style.display =
+              isNew ? "block" : "none";
 
-  "FORMADOSE": {
-    models: ["FMD4013"],
-    oem: "ULS"
-  },
+            byId("newSerialInput").required = isNew;
 
-  "Formaldemeter htV": {
-    models: ["Formaldemeter 400"],
-    oem: "PPM Technology"
-  },
+            if (!isNew) {
+              byId("newSerialInput").value = "";
+            }
 
-  "Digital Pathology Scanner": {
-    models: ["Glissando 20SL"],
-    oem: "Objective Imaging"
-  },
+          });
 
-  "Automatic Slide Labelling": {
-    models: ["SlideBel Duo"],
-    oem: "RUSHABH"
-  },
+        // History equipment
+        byId("historyEquipmentName")
+          .addEventListener("change", async event => {
 
-  "Pro Cyt Centrifuge": {
-    models: ["PrO-Cyt Centurion"],
-    oem: "CENTURION"
-  }
+            const name = event.target.value.trim();
 
-};
+            const serials = name
+              ? await getSerialsForEquipment(name)
+              : [];
 
-  function initializeEquipmentDropdowns() {
+            populateSerialDropdown(
+              "historySerial",
+              serials
+            );
 
-  const equipmentDropdown =
-    document.getElementById("equipmentName");
+            currentHistory = [];
+            renderHistory([]);
 
-  const modelDropdown =
-    document.getElementById("equipmentModel");
+          });
 
-  const oemInput =
-    document.getElementById("equipmentOEM");
+        // History serial
+        byId("historySerial")
+          .addEventListener("change", async event => {
 
-  if (!equipmentDropdown || !modelDropdown || !oemInput) {
-    console.error("Equipment identification fields missing");
-    return;
-  }
+            const serial = event.target.value.trim();
 
-  // Populate Equipment Dropdown
-  equipmentDropdown.innerHTML =
-    '<option value="">Select Equipment</option>';
+            currentHistory = serial
+              ? await getEquipmentHistory(serial)
+              : [];
 
-  Object.keys(equipmentMaster)
-    .sort()
-    .forEach(equipment => {
+            filterHistory();
 
-      const option = document.createElement("option");
+          });
 
-      option.value = equipment;
-      option.textContent = equipment;
+        // Hospital filter
+        byId("historyHospitalName")
+          .addEventListener("input", filterHistory);
 
-      equipmentDropdown.appendChild(option);
+        // Photo lightbox
+        initializeLightbox();
+
+        console.log(
+          "ISTOS Service Visit Form initialized successfully."
+        );
+
+      } catch (error) {
+
+        console.error(
+          "Service form initialization failed:",
+          error
+        );
+
+        alert(
+          "Unable to initialize the service form. " +
+          "Please refresh the page."
+        );
+
+      }
 
     });
 
-  // Equipment Selection
-  equipmentDropdown.addEventListener("change", () => {
-
-    const selectedEquipment = equipmentDropdown.value;
-
-    modelDropdown.innerHTML =
-      '<option value="">Select Model</option>';
-
-    modelDropdown.disabled = true;
-
-    oemInput.value = "";
-
-    if (!selectedEquipment) return;
-
-    const equipmentData =
-      equipmentMaster[selectedEquipment];
-
-    if (!equipmentData) return;
-
-    // Populate Models
-    equipmentData.models.forEach(model => {
-
-      const option = document.createElement("option");
-
-      option.value = model;
-      option.textContent = model;
-
-      modelDropdown.appendChild(option);
-
-    });
-
-    modelDropdown.disabled = false;
-
-  });
-
-  // Model Selection
-  modelDropdown.addEventListener("change", () => {
-
-    const selectedEquipment = equipmentDropdown.value;
-    const selectedModel = modelDropdown.value;
-
-    oemInput.value = "";
-
-    if (!selectedEquipment || !selectedModel) return;
-
-    const equipmentData =
-      equipmentMaster[selectedEquipment];
-
-    if (equipmentData.models.includes(selectedModel)) {
-      oemInput.value = equipmentData.oem;
-    }
-
-  });
-
-}
-
-  
-  // 🚀 MAIN INITIALIZATION
-  onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-      alert("You must be logged in to access service records.");
-      window.location.href = "login.html";
-      return;
-    }
-
-    console.log("✅ Authenticated:", user.email);
-
-    try {
-      await initServiceForm?.();
-      initializeEquipmentDropdowns();
-      
-      // Auto-fill
-      const engineerField = document.getElementById("engineerName");
-      const dateField = document.getElementById("visitDateTime");
-      if (engineerField) engineerField.value = user.displayName || user.email.split("@")[0];
-      if (dateField) dateField.value = new Date().toLocaleString();
-
-      // Copy equipment options
-      const equipmentDropdown = document.getElementById("equipmentName");
-      const historyEquipmentDropdown = document.getElementById("historyEquipmentName");
-      if (equipmentDropdown && historyEquipmentDropdown) {
-        historyEquipmentDropdown.innerHTML = equipmentDropdown.innerHTML;
-      }
-
-      // EVENT HANDLERS
-      if (equipmentDropdown) {
-        equipmentDropdown.addEventListener("change", async (e) => {
-          const equipmentName = e.target.value.trim();
-          if (!equipmentName) return;
-          const serials = await getSerialsForEquipment(equipmentName);
-          populateSerialDropdown("serialDropdown", serials);
-        });
-      }
-
-      const serialDropdown = document.getElementById("serialDropdown");
-      const newSerialInput = document.getElementById("newSerialInput");
-      const newSerialWrapper = document.getElementById("newSerialWrapper"); // optional wrapper div
-      
-      if (serialDropdown) {
-        serialDropdown.addEventListener("change", (e) => {
-          const isNewSerial = e.target.value === "__new";
-      
-          if (newSerialInput) {
-            newSerialInput.value = isNewSerial ? newSerialInput.value : "";
-            newSerialInput.required = isNewSerial;
-          }
-      
-          if (newSerialWrapper) {
-            newSerialWrapper.style.display = isNewSerial ? "block" : "none";
-          } else if (newSerialInput) {
-            newSerialInput.style.display = isNewSerial ? "block" : "none";
-          }
-        });
-      }
-
-      if (historyEquipmentDropdown) {
-        historyEquipmentDropdown.addEventListener("change", async (e) => {
-          const equipmentName = e.target.value.trim();
-          if (!equipmentName) return;
-          const serials = await getSerialsForEquipment(equipmentName);
-          populateSerialDropdown("historySerial", serials);
-        });
-      }
-
-      const historySerialDropdown = document.getElementById("historySerial");
-      if (historySerialDropdown) {
-        historySerialDropdown.addEventListener("change", async (e) => {
-          const serial = e.target.value.trim();
-          if (!serial || serial === "__new") return;
-          const history = await getEquipmentHistory(serial);
-          renderHistory(history);
-        });
-      }
-
-      // Initialize UI
-      initPhotoPreview();
-      initLightboxHandlers();
-      
-      console.log("🚀 Service form fully initialized");
-
-    } catch (err) {
-      console.error("❌ Failed to initialize:", err);
-      alert("Failed to initialize. Please refresh.");
-    }
-  });
-</script>
+  </script>
 
 </body>
 </html>

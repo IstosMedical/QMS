@@ -1048,10 +1048,9 @@
        INITIALIZATION  (no auth gate)
     ========================================================= */
 
-    function startPage() {
+    async function startPage() {
       try {
         initCustomerList();
-        initAmcPanel();
         initServiceForm();
         initEquipment();
         initSerialControls();
@@ -1061,17 +1060,19 @@
         byId("engineerName").value = currentEngineerName();
         byId("visitDateTime").value = new Date().toLocaleString();
 
-        console.log("ISTOS Service Visit Form ready (auth gate disabled)");
+        try {
+          await loadAmcContracts();
+        } catch (error) {
+          console.error("AMC load failed:", error);
+        }
+
+        initAmcPanel();
+
+        console.log("ISTOS Service Visit Form ready");
       } catch (error) {
         console.error(error);
         alert("Unable to initialize Service Visit Form. Check the browser console.");
       }
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", startPage);
-    } else {
-      startPage();
     }
 
   </script>

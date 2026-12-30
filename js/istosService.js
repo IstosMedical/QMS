@@ -18,6 +18,29 @@ import {
 const byId = (id) => document.getElementById(id);
 const trimmedValue = (id) => byId(id)?.value?.trim() ?? "";
 
+/* Auth is optional while login is disabled. */
+function currentUser() {
+  return auth?.currentUser || null;
+}
+
+function currentUserId() {
+  return currentUser()?.uid || "local-user";
+}
+
+function currentEngineerName() {
+  const user = currentUser();
+
+  if (user?.displayName) return user.displayName;
+  if (user?.email) return user.email.split("@")[0];
+
+  try {
+    const stored = JSON.parse(localStorage.getItem("qmsCurrentUser") || "null");
+    if (stored?.username) return stored.username;
+  } catch { /* ignore */ }
+
+  return "Engineer";
+}
+
 /* ------------------------------------------------------------------ */
 /*  Form field readers                                                 */
 /* ------------------------------------------------------------------ */
@@ -85,7 +108,7 @@ async function uploadPhotos(equipmentName, serial, visitId, files) {
     const metadata = {
       contentType: file.type || "image/jpeg",
       customMetadata: {
-        engineerId: auth.currentUser.uid,
+        engineerId: currentUserId(),
         equipmentName,
         serial,
         visitId,
@@ -117,9 +140,8 @@ async function uploadPhotos(equipmentName, serial, visitId, files) {
 /* ------------------------------------------------------------------ */
 
 async function saveServiceVisit(formData) {
-  if (!auth.currentUser) throw new Error("User must be signed in.");
-
   const visitId = `visit-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+
   const photoUrls = await uploadPhotos(
     formData.equipmentName,
     formData.serial,
@@ -138,8 +160,8 @@ async function saveServiceVisit(formData) {
     diagnostics: formData.diagnostics,
     actionsTaken: formData.actionsTaken,
 
-    engineerName: formData.engineerName,
-    engineerId: auth.currentUser.uid,
+    engineerName: formData.engineerName || currentEngineerName(),
+    engineerId: currentUserId(),
 
     visitDateTime: formData.visitDateTime,
     photos: photoUrls,
@@ -181,12 +203,7 @@ function resetFormState(form, photosPreview) {
   }
 
   const engineerField = byId("engineerName");
-  if (engineerField) {
-    engineerField.value =
-      auth.currentUser?.displayName ||
-      auth.currentUser?.email?.split("@")[0] ||
-      "";
-  }
+  if (engineerField) engineerField.value = currentEngineerName();
 
   const dateField = byId("visitDateTime");
   if (dateField) dateField.value = new Date().toLocaleString();
@@ -208,7 +225,6 @@ export function initServiceForm() {
   const photosInput = byId("photosInput");
   const photosPreview = byId("photosPreview");
 
-  // Keep track of generated object URLs so they can be revoked
   let previewUrls = [];
 
   if (photosInput && photosPreview) {
@@ -236,24 +252,21 @@ export function initServiceForm() {
     if (submitButton) submitButton.disabled = true;
 
     try {
-      // Equipment
       const equipmentName = getEquipmentName();
       const { equipmentModel, equipmentOEM } = getEquipmentDetails();
       const serial = getSerialNumber();
 
-      // Customer and visit
       const hospitalName = trimmedValue("hospitalName");
       const visitDateTime = trimmedValue("visitDateTime");
 
       if (!hospitalName) throw new Error("Please enter the hospital name.");
 
-      // Service details
       const diagnostics = trimmedValue("diagnostics");
       const actionsTaken = trimmedValue("actionsTaken");
 
       if (!actionsTaken) throw new Error("Actions taken is required.");
 
-      const engineerName = trimmedValue("engineerName");
+      const engineerName = trimmedValue("engineerName") || currentEngineerName();
       const files = byId("photosInput")?.files ?? [];
 
       const formData = {

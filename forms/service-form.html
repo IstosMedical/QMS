@@ -511,22 +511,24 @@
       <div class="history-controls">
 
         <div class="form-group">
+          <label for="historyHospitalName">Hospital / Customer</label>
+          <input id="historyHospitalName" list="historyCustomerOptions"
+                 placeholder="Choose hospital to filter equipment" autocomplete="off">
+          <datalist id="historyCustomerOptions"></datalist>
+        </div>
+
+        <div class="form-group">
           <label for="historyEquipmentName">Equipment Name</label>
           <select id="historyEquipmentName">
-            <option value="">Choose Equipment</option>
+            <option value="">Choose Hospital First</option>
           </select>
         </div>
 
         <div class="form-group">
           <label for="historySerial">Serial Number</label>
           <select id="historySerial">
-            <option value="">Choose Serial Number</option>
+            <option value="">Choose Equipment First</option>
           </select>
-        </div>
-
-        <div class="form-group full">
-          <label for="historyHospitalName">Filter by Hospital (optional)</label>
-          <input id="historyHospitalName" placeholder="Filter service history by hospital">
         </div>
 
       </div>
@@ -653,8 +655,7 @@
       const names = Object.keys(equipmentMaster).sort();
 
       fillSelect(equipment, names, "Select Equipment");
-      fillSelect(byId("historyEquipmentName"), names, "Choose Equipment");
-
+      
       equipment.addEventListener("change", () => {
         const details = equipmentMaster[equipment.value];
 
@@ -792,26 +793,64 @@
     }
 
     /* =========================================================
-       FIRESTORE HISTORY
+       FIRESTORE HISTORY (hospital → equipment → serial)
     ========================================================= */
 
+    let allVisits = [];
     let historyRecords = [];
 
-    async function fetchVisits() {
+    const sameText = (a, b) =>
+      String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+
+    async function loadVisits() {
       const snapshot = await getDocs(collection(db, "serviceVisits"));
 
-      return snapshot.docs.map(document => ({
+      allVisits = snapshot.docs.map(document => ({
         id: document.id,
         ...document.data()
       }));
+
+      console.log("Service visits loaded:", allVisits.length);
+    }
+
+    function hospitalEquipmentNames(hospital) {
+      const names = new Set();
+
+      allVisits
+        .filter(visit => sameText(visit.hospitalName, hospital))
+        .forEach(visit => {
+          const name = String(visit.equipmentName || "").trim();
+          if (name) names.add(name);
+        });
+
+      const amc = amcByCustomer.get(customerKey(hospital));
+
+      (amc?.equipment || []).forEach(item => {
+        const name = String(item.name || "").trim();
+        if (name) names.add(name);
+      });
+
+      return [...names].sort();
+    }
+
+    function serialsForHospitalEquipment(hospital, equipment) {
+      return [
+        ...new Set(
+          allVisits
+            .filter(visit =>
+              sameText(visit.hospitalName, hospital) &&
+              String(visit.equipmentName || "").trim() === equipment
+            )
+            .map(visit => visit.instrumentSerial)
+            .filter(Boolean)
+        )
+      ].sort();
     }
 
     async function getSerialsForEquipment(name) {
-      const visits = await fetchVisits();
-
       return [
         ...new Set(
-          visits
+          allVisits
             .filter(visit => String(visit.equipmentName || "").trim() === name)
             .map(visit => visit.instrumentSerial)
             .filter(Boolean)
@@ -883,16 +922,70 @@
       });
     }
 
-    function applyHistoryFilter() {
-      const search = byId("historyHospitalName").value.trim().toLowerCase();
+    function refreshHistoryResults() {
+      const hospital = byId("historyHospitalName").value.trim();
+      const equipment = byId("historyEquipmentName").value;
+      const serial = byId("historySerial").value;
 
-      renderHistory(
-        historyRecords.filter(visit =>
-          String(visit.hospitalName || "").toLowerCase().includes(search)
-        )
-      );
+      if (!hospital) {
+        historyRecords = [];
+        renderHistory([]);
+        return;
+      }
+
+      historyRecords = allVisits.filter(visit => {
+        if (!sameText(visit.hospitalName, hospital)) return false;
+        if (equipment && String(visit.equipmentName || "").trim() !== equipment) return false;
+        if (serial && visit.instrumentSerial !== serial) return false;
+        return true;
+      });
+
+      renderHistory(historyRecords);
     }
 
+    function initHistoryControls() {
+      /* Hospital → equipment list */
+      const onHospitalChange = () => {
+        const hospital = byId("historyHospitalName").value.trim();
+
+        if (!hospital) {
+          fillSelect(byId("historyEquipmentName"), [], "Choose Hospital First");
+          fillSelect(byId("historySerial"), [], "Choose Equipment First");
+          renderHistory([]);
+          return;
+        }
+
+        const names = hospitalEquipmentNames(hospital);
+
+        fillSelect(byId("historyEquipmentName"), names, "Choose Equipment");
+        fillSelect(byId("historySerial"), [], "Choose Equipment First");
+
+        refreshHistoryResults();
+      };
+
+      byId("historyHospitalName").addEventListener("input", onHospitalChange);
+      byId("historyHospitalName").addEventListener("change", onHospitalChange);
+
+      /* Equipment → serial list for that hospital */
+      byId("historyEquipmentName").addEventListener("change", () => {
+        const hospital = byId("historyHospitalName").value.trim();
+        const equipment = byId("historyEquipmentName").value;
+
+        if (!hospital || !equipment) {
+          fillSelect(byId("historySerial"), [], "Choose Equipment First");
+          refreshHistoryResults();
+          return;
+        }
+
+        fillSerials("historySerial", serialsForHospitalEquipment(hospital, equipment));
+
+        refreshHistoryResults();
+      });
+
+      /* Serial → final filtered history */
+      byId("historySerial").addEventListener("change", refreshHistoryResults);
+    }
+    
     /* =========================================================
        PHOTO LIGHTBOX
     ========================================================= */
@@ -986,42 +1079,6 @@
       });
     }
 
-    function initHistoryControls() {
-      byId("historyEquipmentName").addEventListener("change", async () => {
-        try {
-          const name = byId("historyEquipmentName").value;
-
-          fillSerials("historySerial", name ? await getSerialsForEquipment(name) : []);
-
-          historyRecords = [];
-          renderHistory([]);
-        } catch (error) {
-          console.error(error);
-        }
-      });
-
-      byId("historySerial").addEventListener("change", async () => {
-        try {
-          const serial = byId("historySerial").value;
-          const equipment = byId("historyEquipmentName").value;
-
-          historyRecords = serial
-            ? (await fetchVisits()).filter(visit =>
-                visit.instrumentSerial === serial &&
-                visit.equipmentName === equipment
-              )
-            : [];
-
-          applyHistoryFilter();
-        } catch (error) {
-          console.error(error);
-          alert("Could not load service history.");
-        }
-      });
-
-      byId("historyHospitalName").addEventListener("input", applyHistoryFilter);
-    }
-
     function initAmcPanel() {
       const customerInput = byId("hospitalName");
 
@@ -1044,7 +1101,6 @@
         initServiceForm();
         initEquipment();
         initSerialControls();
-        initHistoryControls();
         initLightbox();
 
         try {
@@ -1057,11 +1113,28 @@
         byId("visitDateTime").value = new Date().toLocaleString();
 
         try {
+          await loadVisits();
+        } catch (error) {
+          console.error("Visit load failed:", error);
+        }
+
+        try {
           await loadAmcContracts();
         } catch (error) {
           console.error("AMC load failed:", error);
         }
 
+        /* Fill history hospital suggestions from customers and AMC records */
+        const seen = new Set();
+
+        [...byId("customerOptions").options].forEach(option => {
+          const name = String(option.value || "").trim();
+          if (!name || seen.has(name.toLowerCase())) return;
+          seen.add(name.toLowerCase());
+          byId("historyCustomerOptions").appendChild(new Option(name, name));
+        });
+
+        initHistoryControls();
         initAmcPanel();
 
         console.log("ISTOS Service Visit Form ready");

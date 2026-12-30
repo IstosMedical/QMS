@@ -13,9 +13,6 @@
       --navy: #17324f;
       --blue: #245781;
       --line: #d8e2eb;
-      --muted: #64748b;
-      --green: #166534;
-      --red: #b91c1c;
     }
 
     /* =========================================================
@@ -25,82 +22,51 @@
 
     body {
       margin: 0;
-      font-family: system-ui, "Segoe UI", Arial, sans-serif;
-      background: #f2f6fb;
-      color: #182c43;
+      background: #f3f7fb;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #20364b;
     }
 
-    /* =========================================================
-       3. HEADER
-    ========================================================= */
     header {
       background: var(--navy);
       color: #fff;
-      padding: 17px 22px;
+      padding: 18px;
     }
 
-    .head {
-      max-width: 1180px;
-      margin: auto;
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
-
-    .head h1 {
-      flex: 1;
-      margin: 0;
-      font-size: 21px;
-    }
-
-    .head a {
-      color: #fff;
-      text-decoration: none;
-      border: 1px solid #ffffff80;
-      padding: 8px 12px;
-      border-radius: 8px;
-    }
+    header a { color: #fff; }
 
     /* =========================================================
-       4. LAYOUT
+       3. LAYOUT
     ========================================================= */
     main {
       max-width: 1180px;
-      margin: 22px auto;
-      padding: 0 16px;
+      margin: 24px auto;
+      padding: 0 15px;
     }
 
     .card {
       background: #fff;
       border: 1px solid var(--line);
-      border-radius: 13px;
+      border-radius: 12px;
       padding: 22px;
-      margin-bottom: 18px;
-      box-shadow: 0 3px 15px #17324f0b;
+      margin-bottom: 20px;
     }
 
-    h2 { margin: 0 0 16px; color: var(--navy); font-size: 19px; }
-
-    h3 {
-      margin: 22px 0 10px;
-      padding-bottom: 7px;
-      color: var(--blue);
-      font-size: 15px;
-      border-bottom: 1px solid var(--line);
-    }
+    h1 { font-size: 23px; margin: 8px 0; }
+    h2 { font-size: 19px; color: var(--navy); }
 
     .notice {
-      background: #fff7dc;
+      background: #fff5d9;
+      padding: 12px;
       border-left: 4px solid #d6a232;
-      padding: 11px 14px;
-      margin-bottom: 16px;
-      font-size: 13px;
+      margin-bottom: 18px;
     }
 
-    .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .status { font-size: 13px; color: var(--blue); min-height: 20px; }
+    .hint   { font-size: 12px; color: #65778a; }
 
     /* =========================================================
-       5. FORM
+       4. FORM
     ========================================================= */
     .grid {
       display: grid;
@@ -109,7 +75,7 @@
     }
 
     .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-    .full { grid-column: 1 / -1; }
+    .full  { grid-column: 1 / -1; }
 
     label { font-size: 13px; font-weight: 650; }
 
@@ -117,130 +83,96 @@
     select,
     textarea {
       width: 100%;
-      padding: 11px;
-      border: 1px solid #bfcedd;
+      padding: 10px;
+      border: 1px solid #bdccda;
       border-radius: 7px;
       font: inherit;
-      background: #fff;
-      color: #172b48;
     }
 
     textarea { min-height: 65px; }
 
-    input:focus,
-    select:focus,
-    textarea:focus { outline: 2px solid #b4d7fa; }
-
     .equipment-row {
       display: grid;
-      grid-template-columns: 2fr 1.4fr 1.4fr auto;
+      grid-template-columns: 2fr 1.5fr 1.5fr auto;
       gap: 9px;
       align-items: end;
-      padding: 10px 0;
+      padding: 9px 0;
       border-bottom: 1px solid var(--line);
     }
 
-    #message { min-height: 20px; font-size: 13px; color: var(--green); }
-
     /* =========================================================
-       6. BUTTONS
+       5. BUTTONS
     ========================================================= */
-    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 17px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
 
     button {
       border: 0;
       border-radius: 7px;
-      padding: 10px 15px;
-      font: inherit;
-      font-weight: 650;
-      cursor: pointer;
+      padding: 10px 14px;
       background: var(--blue);
       color: #fff;
+      font-weight: 650;
+      cursor: pointer;
     }
 
-    button.secondary { background: #e6eef7; color: var(--navy); }
-    button.danger    { background: var(--red); }
-    button.small     { padding: 6px 9px; font-size: 12px; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    .secondary { background: #e6eef7; color: var(--navy); }
+    .danger    { background: #b91c1c; }
 
     .row-actions button + button { margin-left: 5px; }
-    .search-input { max-width: 420px; }
 
     /* =========================================================
-       7. TABLE AND STATUS
+       6. TABLE AND STATUS
     ========================================================= */
     .table-wrap { overflow-x: auto; }
 
     table { border-collapse: collapse; width: 100%; font-size: 13px; }
 
-    th,
-    td {
+    td,
+    th {
+      padding: 10px;
       text-align: left;
-      padding: 10px 8px;
       border-bottom: 1px solid var(--line);
-      vertical-align: top;
     }
 
-    th { background: #edf3f8; color: var(--navy); }
-
-    .badge {
-      display: inline-block;
-      padding: 4px 9px;
-      border-radius: 18px;
-      font-size: 12px;
-      font-weight: 750;
-      background: #e5e7eb;
-    }
-
-    .badge.active  { background: #dcfce7; color: #166534; }
-    .badge.expired { background: #fee2e2; color: #991b1b; }
-    .badge.soon    { background: #fef3c7; color: #92400e; }
-
-    .summary { display: flex; flex-wrap: wrap; gap: 12px; }
-
-    .summary span {
-      background: #edf3f8;
-      border-radius: 8px;
-      padding: 10px 13px;
-      font-size: 13px;
-    }
+    th { background: #edf3f8; }
 
     /* =========================================================
-       8. RESPONSIVE
+       7. RESPONSIVE
     ========================================================= */
-    @media (max-width: 800px) {
-      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 750px) {
+      .grid { grid-template-columns: 1fr 1fr; }
       .equipment-row { grid-template-columns: 1fr 1fr; }
-      .equipment-row button { justify-self: start; }
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 500px) {
       .grid,
       .equipment-row { grid-template-columns: 1fr; }
 
-      .card { padding: 15px; }
-      .head h1 { font-size: 17px; }
+      .full { grid-column: auto; }
     }
   </style>
 </head>
 
 <body>
 
-  <!-- HEADER -->
   <header>
-    <div class="head">
-      <a href="../index.html">← QMS</a>
-      <h1>ISTOS MEDICAL | AMC Master Administration</h1>
-    </div>
+    <a href="../index.html">← QMS Dashboard</a>
+    <h1>ISTOS Medical | AMC Master</h1>
   </header>
 
   <main>
 
     <div class="notice">
-      <strong>Phase 1: Browser-only records.</strong>
-      Changes are saved only in this browser. This page does not yet authenticate
-      administrators or synchronize with Firestore. Do not rely on it as the official
-      contract database until access controls and centralized storage are implemented.
+      Live Firestore: <strong>amcContracts</strong>. AMC records are shared across
+      authorized users. Confirm administrator permissions in Firestore Security Rules
+      before production use.
     </div>
+
+    <p id="connection" class="status" role="status">
+      Checking login and loading contracts...
+    </p>
 
     <!-- AMC CONTRACT ENTRY -->
     <section class="card">
@@ -254,29 +186,28 @@
         <div class="grid">
 
           <div class="field full">
-            <label for="customer">Hospital / Customer Name *</label>
-            <input id="customer" list="customerOptions" autocomplete="off" required
-                   placeholder="Search customer master">
+            <label for="customer">Hospital / Customer *</label>
+            <input id="customer" list="customerOptions" required>
             <datalist id="customerOptions"></datalist>
           </div>
 
           <div class="field">
-            <label for="quote">AMC Quotation / Contract Reference *</label>
-            <input id="quote" required placeholder="IMPL-26-27-0151">
+            <label for="quote">AMC Reference *</label>
+            <input id="quote" required>
           </div>
 
           <div class="field">
-            <label for="start">AMC Start Date *</label>
+            <label for="start">Start Date *</label>
             <input id="start" type="date" required>
           </div>
 
           <div class="field">
-            <label for="end">AMC End Date *</label>
+            <label for="end">End Date *</label>
             <input id="end" type="date" required>
           </div>
 
           <div class="field">
-            <label for="poStatus">Confirmed PO / Work Order</label>
+            <label for="poStatus">PO Confirmation</label>
             <select id="poStatus">
               <option value="pending">Pending</option>
               <option value="confirmed">Confirmed</option>
@@ -284,7 +215,7 @@
           </div>
 
           <div class="field">
-            <label for="paymentStatus">Payment Confirmation</label>
+            <label for="paymentStatus">Payment</label>
             <select id="paymentStatus">
               <option value="pending">Pending</option>
               <option value="confirmed">Confirmed</option>
@@ -292,47 +223,41 @@
           </div>
 
           <div class="field">
-            <label for="routine">Routine Visits Per Year</label>
-            <input id="routine" type="number" min="0" max="999" value="2">
+            <label for="routine">Routine Visits / Year</label>
+            <input id="routine" type="number" min="0" value="2">
           </div>
 
           <div class="field">
             <label for="breakdown">Breakdown Calls</label>
             <select id="breakdown">
-              <option value="Unlimited">Unlimited</option>
-              <option value="Limited">Limited</option>
-              <option value="Not included">Not included</option>
+              <option>Unlimited</option>
+              <option>Limited</option>
+              <option>Not included</option>
             </select>
           </div>
 
           <div class="field">
-            <label for="contractValue">Contract Amount Including GST (INR)</label>
-            <input id="contractValue" type="number" min="0" step="0.01" placeholder="58800">
+            <label for="contractValue">Amount incl. GST (INR)</label>
+            <input id="contractValue" type="number" min="0" step="0.01">
           </div>
 
           <div class="field">
-            <label for="spares">Replacement Parts Included?</label>
+            <label for="spares">Spares Included?</label>
             <select id="spares">
-              <option value="No">No</option>
-              <option value="Yes">Yes</option>
-              <option value="As specified">As specified in contract</option>
+              <option>No</option>
+              <option>Yes</option>
+              <option>As specified</option>
             </select>
           </div>
 
           <div class="field full">
-            <label for="notes">Contract Notes / Exceptions</label>
-            <textarea id="notes"
-                      placeholder="Additional exclusions, service terms, authorization notes..."></textarea>
+            <label for="notes">Notes</label>
+            <textarea id="notes"></textarea>
           </div>
 
         </div>
 
-        <h3>Equipment Covered Under This AMC</h3>
-
-        <p class="hint">
-          Enter one row for each equipment. If the serial number is unknown, leave it blank
-          and verify later. AMC coverage does not establish original sales ownership.
-        </p>
+        <h2>Covered Equipment</h2>
 
         <div id="equipmentRows"></div>
 
@@ -341,47 +266,33 @@
         </div>
 
         <div class="actions">
-          <button type="submit" id="saveButton">Save AMC Record</button>
-          <button type="button" class="secondary" id="clearButton">Clear Form</button>
-          <button type="button" class="secondary" id="sampleButton">Load Indrayani Example</button>
+          <button id="saveButton" type="submit" disabled>Save AMC to Firestore</button>
+          <button type="button" class="secondary" id="clearButton">Clear</button>
         </div>
 
-        <p id="message" role="status" aria-live="polite"></p>
+        <p id="message" class="status" role="status"></p>
 
       </form>
     </section>
 
-    <!-- AMC MASTER RECORDS -->
+    <!-- AMC RECORDS -->
     <section class="card">
 
-      <h2>AMC Master Records</h2>
+      <h2>AMC Records</h2>
 
-      <div class="summary">
-        <span id="count">Records: 0</span>
-        <span id="activeCount">Active: 0</span>
-        <span id="expiringCount">Expiring soon: 0</span>
-      </div>
+      <input id="search" type="search" placeholder="Search customer or AMC reference"
+             aria-label="Search AMC records">
 
-      <div class="actions">
-        <input id="search" class="search-input" type="search"
-               placeholder="Search customer or AMC reference"
-               aria-label="Search AMC records">
-
-        <button type="button" class="secondary" id="exportButton">Export JSON Backup</button>
-        <button type="button" class="secondary" id="importButton">Import JSON</button>
-
-        <input type="file" id="importFile" accept="application/json,.json" hidden>
-      </div>
+      <p id="recordCount" class="hint"></p>
 
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Customer</th>
-              <th>AMC Reference</th>
+              <th>Reference</th>
               <th>Period</th>
               <th>Equipment</th>
-              <th>PO / Payment</th>
               <th>Status</th>
               <th>Actions</th>
             </tr>
@@ -396,14 +307,27 @@
 
   <script type="module">
 
-    import { initCustomerList } from "../js/customer-list.js";
+    import {
+      auth,
+      db,
+      onAuthStateChanged,
+      doc,
+      getDoc,
+      collection,
+      getDocs,
+      setDoc,
+      deleteDoc
+    } from "../js/firebase.js";
+
+    import { getCustomerList } from "../js/customer-list.js";
 
 
     /* =========================================================
        CONSTANTS AND STATE
     ========================================================= */
 
-    const STORAGE_KEY = "istos_qms_amc_master_v1";
+    const COLLECTION = "amcContracts";
+    const EDIT_ROLES = ["manager", "admin"];
 
     const FORM_FIELDS = [
       "customer", "quote", "start", "end",
@@ -411,65 +335,14 @@
       "breakdown", "contractValue", "spares", "notes"
     ];
 
-    const SAMPLE_RECORD = {
-      customer: "Indrayani Cancer Institute & Research Center",
-      quote: "IMPL-26-27-0151",
-      start: "2026-07-17",
-      end: "2027-07-16",
-      poStatus: "confirmed",
-      paymentStatus: "confirmed",
-      routine: "2",
-      breakdown: "Unlimited",
-      contractValue: "58800",
-      spares: "No",
-      notes:
-        "Sample from supplied AMC quotation. PO/payment confirmed according to user " +
-        "statement; verify against internal records before production use. " +
-        "Grossing Station serial number not specified.",
-      equipment: [
-        ["Tissue Processor",        "MYR STP 120-1",     "2985-1903"],
-        ["Embedding Station",       "ISTOS ES 1050-1,2", "M84252"],
-        ["Manual Microtome",        "PFM 3004 M",        "300488"],
-        ["Tissue Flotation Bath",   "ISTOS TFB 1100",    "51A008"],
-        ["Stretching Drying Table", "ISTOS SDT 1200",    "52930"],
-        ["Cryostat",                "ISTOS CM 650+",     "CM071012"],
-        ["Cytocentrifuge",          "Centurion Pro Cyt", "209260-1"],
-        ["Grossing Station",        "ISTOS Labgross",    ""],
-        ["Bone Cutter",             "ISTOS BBS",         "36385-27/18"]
-      ]
-    };
-
     let records = [];
+    let canEdit = false;
 
     const $ = id => document.getElementById(id);
 
 
     /* =========================================================
-       STORAGE
-    ========================================================= */
-
-    function readRecords() {
-      try {
-        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        return Array.isArray(data) ? data : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function persist(data) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      records = data;
-    }
-
-    function newId() {
-      return crypto.randomUUID?.() ||
-        `amc-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    }
-
-
-    /* =========================================================
-       DATES AND STATUS
+       HELPERS
     ========================================================= */
 
     function today() {
@@ -482,6 +355,13 @@
       ].join("-");
     }
 
+    /* Firestore document IDs cannot contain "/" */
+    const toDocId = reference => reference.trim().replace(/\//g, "-");
+
+    function setMessage(text) {
+      $("message").textContent = text;
+    }
+
     function statusOf(record) {
       if (record.poStatus !== "confirmed" || record.paymentStatus !== "confirmed") {
         return "Pending confirmation";
@@ -492,25 +372,11 @@
       if (current < record.start) return "Not started";
       if (current > record.end) return "Expired";
 
-      const daysLeft = Math.round(
+      const remaining = Math.round(
         (new Date(record.end + "T12:00:00") - new Date(current + "T12:00:00")) / 86400000
       );
 
-      return daysLeft <= 30 ? "Expiring soon" : "Active";
-    }
-
-    function createBadge(status) {
-      const badge = document.createElement("span");
-
-      const variant =
-        status === "Active"        ? "active"  :
-        status === "Expired"       ? "expired" :
-        status === "Expiring soon" ? "soon"    : "";
-
-      badge.className = `badge ${variant}`.trim();
-      badge.textContent = status;
-
-      return badge;
+      return remaining <= 30 ? "Expiring soon" : "Active";
     }
 
 
@@ -518,12 +384,12 @@
        EQUIPMENT ROWS
     ========================================================= */
 
-    function addEquipmentRow(equipment = {}) {
+    function addRow(equipment = {}) {
       const row = document.createElement("div");
       row.className = "equipment-row";
 
       [
-        ["name", "Equipment name"],
+        ["name", "Equipment"],
         ["model", "Model"],
         ["serial", "Serial number"]
       ].forEach(([key, labelText]) => {
@@ -545,23 +411,12 @@
 
       const remove = document.createElement("button");
       remove.type = "button";
-      remove.className = "danger small";
+      remove.className = "danger";
       remove.textContent = "Remove";
       remove.addEventListener("click", () => row.remove());
 
       row.append(remove);
       $("equipmentRows").append(row);
-    }
-
-    function readEquipment() {
-      return [...$("equipmentRows").children]
-        .map(row =>
-          Object.fromEntries(
-            [...row.querySelectorAll("input[data-field]")]
-              .map(input => [input.dataset.field, input.value.trim()])
-          )
-        )
-        .filter(item => item.name || item.model || item.serial);
     }
 
 
@@ -573,14 +428,20 @@
       $("amcForm").reset();
       $("recordId").value = "";
       $("equipmentRows").replaceChildren();
-      addEquipmentRow();
-      $("message").textContent = "";
-      $("saveButton").textContent = "Save AMC Record";
+      addRow();
+      $("saveButton").textContent = "Save AMC to Firestore";
+      setMessage("");
     }
 
     function readForm() {
+      const equipment = [...$("equipmentRows").children].map(row =>
+        Object.fromEntries(
+          [...row.querySelectorAll("input[data-field]")]
+            .map(input => [input.dataset.field, input.value.trim()])
+        )
+      );
+
       return {
-        id: $("recordId").value || newId(),
         customer: $("customer").value.trim(),
         quote: $("quote").value.trim(),
         start: $("start").value,
@@ -592,50 +453,98 @@
         contractValue: $("contractValue").value === "" ? null : Number($("contractValue").value),
         spares: $("spares").value,
         notes: $("notes").value.trim(),
-        equipment: readEquipment()
+        equipment
       };
     }
 
-    function validate(record) {
-      if (!record.customer || !record.quote || !record.start || !record.end) {
-        throw new Error("Complete all required contract fields.");
-      }
-
-      if (record.end < record.start) {
-        throw new Error("AMC end date cannot be before start date.");
+    function validate(record, editingId) {
+      if (!record.customer || !record.quote || !record.start || !record.end || record.end < record.start) {
+        return "Check customer, reference and contract dates.";
       }
 
       if (!record.equipment.length || record.equipment.some(item => !item.name)) {
-        throw new Error("Enter an equipment name for every equipment row.");
+        return "Enter an equipment name for each row.";
       }
 
       const duplicate = records.some(existing =>
-        existing.id !== record.id &&
-        existing.quote.toLowerCase() === record.quote.toLowerCase()
+        existing.id !== editingId &&
+        String(existing.quote || "").toLowerCase() === record.quote.toLowerCase()
       );
 
-      if (duplicate) throw new Error("AMC reference already exists.");
-    }
+      if (duplicate) return "This AMC reference already exists.";
 
-    function loadSample() {
-      clearForm();
-
-      FORM_FIELDS.forEach(key => { $(key).value = SAMPLE_RECORD[key]; });
-
-      $("equipmentRows").replaceChildren();
-
-      SAMPLE_RECORD.equipment.forEach(([name, model, serial]) => {
-        addEquipmentRow({ name, model, serial });
-      });
-
-      $("message").textContent =
-        "Example loaded. Review and click Save AMC Record to store locally.";
+      return "";
     }
 
 
     /* =========================================================
-       RECORD ACTIONS
+       FIRESTORE
     ========================================================= */
+
+    async function reload() {
+      const snapshot = await getDocs(collection(db, COLLECTION));
+
+      records = snapshot.docs.map(document => ({ id: document.id, ...document.data() }));
+
+      records.sort((a, b) =>
+        String(a.customer || "").localeCompare(String(b.customer || ""))
+      );
+
+      render();
+    }
+
+    async function saveRecord(event) {
+      event.preventDefault();
+
+      if (!canEdit) {
+        setMessage("Your account does not have permission to save AMC records.");
+        return;
+      }
+
+      const record = readForm();
+      const editingId = $("recordId").value;
+
+      const error = validate(record, editingId);
+
+      if (error) {
+        setMessage(error);
+        return;
+      }
+
+      const id = editingId || toDocId(record.quote);
+      const button = $("saveButton");
+
+      button.disabled = true;
+
+      try {
+        await setDoc(doc(db, COLLECTION, id), record, { merge: true });
+        await reload();
+        clearForm();
+        setMessage("AMC saved successfully to Firestore.");
+      } catch (saveError) {
+        console.error(saveError);
+        setMessage("Firestore save failed: " + saveError.message);
+      } finally {
+        button.disabled = !canEdit;
+      }
+    }
+
+    async function removeRecord(id) {
+      if (!canEdit) return;
+
+      const record = records.find(item => item.id === id);
+
+      if (!record || !confirm(`Permanently delete ${record.quote} from Firestore?`)) return;
+
+      try {
+        await deleteDoc(doc(db, COLLECTION, id));
+        await reload();
+
+        if ($("recordId").value === id) clearForm();
+      } catch (error) {
+        alert("Delete failed: " + error.message);
+      }
+    }
 
     function editRecord(id) {
       const record = records.find(item => item.id === id);
@@ -643,35 +552,19 @@
 
       clearForm();
 
+      $("recordId").value = id;
+
       FORM_FIELDS.forEach(key => { $(key).value = record[key] ?? ""; });
 
-      $("recordId").value = record.id;
       $("equipmentRows").replaceChildren();
-      record.equipment.forEach(addEquipmentRow);
 
-      $("saveButton").textContent = "Update AMC Record";
+      (record.equipment || []).forEach(addRow);
 
-      scrollTo({ top: 0, behavior: "smooth" });
-    }
+      if (!record.equipment?.length) addRow();
 
-    function removeRecord(id) {
-      const record = records.find(item => item.id === id);
-      if (!record) return;
+      $("saveButton").textContent = "Update AMC in Firestore";
 
-      const confirmed = confirm(
-        `Delete AMC ${record.quote} for ${record.customer}? This cannot be undone.`
-      );
-
-      if (!confirmed) return;
-
-      try {
-        persist(records.filter(item => item.id !== id));
-        renderRecords();
-
-        if ($("recordId").value === id) clearForm();
-      } catch (error) {
-        alert("Unable to delete: " + error.message);
-      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
 
@@ -679,107 +572,52 @@
        TABLE
     ========================================================= */
 
-    function renderRecords() {
+    function render() {
       const query = $("search").value.trim().toLowerCase();
+      const body = $("recordsTable");
 
-      const filtered = records.filter(record =>
-        `${record.customer} ${record.quote}`.toLowerCase().includes(query)
-      );
+      body.replaceChildren();
 
-      const tbody = $("recordsTable");
-      tbody.replaceChildren();
+      records
+        .filter(record =>
+          `${record.customer ?? ""} ${record.quote ?? ""}`.toLowerCase().includes(query)
+        )
+        .forEach(record => {
+          const tr = document.createElement("tr");
 
-      filtered.forEach(record => {
-        const tr = document.createElement("tr");
+          [
+            record.customer,
+            record.quote,
+            `${record.start || ""} to ${record.end || ""}`,
+            String(record.equipment?.length || 0),
+            statusOf(record)
+          ].forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value ?? "";
+            tr.append(td);
+          });
 
-        [
-          record.customer,
-          record.quote,
-          `${record.start} to ${record.end}`,
-          String(record.equipment.length),
-          `${record.poStatus} / ${record.paymentStatus}`
-        ].forEach(text => {
-          const td = document.createElement("td");
-          td.textContent = text;
-          tr.append(td);
+          const actions = document.createElement("td");
+          actions.className = "row-actions";
+
+          const edit = document.createElement("button");
+          edit.textContent = "Edit";
+          edit.disabled = !canEdit;
+          edit.addEventListener("click", () => editRecord(record.id));
+
+          const remove = document.createElement("button");
+          remove.textContent = "Delete";
+          remove.className = "danger";
+          remove.disabled = !canEdit;
+          remove.addEventListener("click", () => removeRecord(record.id));
+
+          actions.append(edit, remove);
+          tr.append(actions);
+
+          body.append(tr);
         });
 
-        const statusCell = document.createElement("td");
-        statusCell.append(createBadge(statusOf(record)));
-        tr.append(statusCell);
-
-        const actions = document.createElement("td");
-        actions.className = "row-actions";
-
-        const edit = document.createElement("button");
-        edit.className = "small";
-        edit.textContent = "Edit";
-        edit.addEventListener("click", () => editRecord(record.id));
-
-        const remove = document.createElement("button");
-        remove.className = "danger small";
-        remove.textContent = "Delete";
-        remove.addEventListener("click", () => removeRecord(record.id));
-
-        actions.append(edit, remove);
-        tr.append(actions);
-
-        tbody.append(tr);
-      });
-
-      $("count").textContent = `Records: ${records.length}`;
-      $("activeCount").textContent =
-        `Active: ${records.filter(record => statusOf(record) === "Active").length}`;
-      $("expiringCount").textContent =
-        `Expiring soon: ${records.filter(record => statusOf(record) === "Expiring soon").length}`;
-    }
-
-
-    /* =========================================================
-       EXPORT AND IMPORT
-    ========================================================= */
-
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `istos-amc-backup-${today()}.json`;
-      link.click();
-
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    async function importBackup(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      try {
-        const data = JSON.parse(await file.text());
-
-        const valid =
-          Array.isArray(data) &&
-          data.every(record =>
-            record.id && record.customer && record.quote && Array.isArray(record.equipment)
-          );
-
-        if (!valid) throw new Error("Invalid AMC backup format.");
-
-        const confirmed = confirm(
-          `Replace ${records.length} local AMC records with ${data.length} imported records?`
-        );
-
-        if (!confirmed) return;
-
-        persist(data);
-        renderRecords();
-        clearForm();
-      } catch (error) {
-        alert("Import failed: " + error.message);
-      } finally {
-        event.target.value = "";
-      }
+      $("recordCount").textContent = `${records.length} contract(s) in Firestore`;
     }
 
 
@@ -787,39 +625,43 @@
        EVENTS AND INITIALIZATION
     ========================================================= */
 
-    $("amcForm").addEventListener("submit", event => {
-      event.preventDefault();
+    $("amcForm").addEventListener("submit", saveRecord);
+    $("addEquipment").addEventListener("click", () => addRow());
+    $("clearButton").addEventListener("click", clearForm);
+    $("search").addEventListener("input", render);
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) {
+        location.replace("../login.html");
+        return;
+      }
 
       try {
-        const record = readForm();
+        const profile = await getDoc(doc(db, "users", user.uid));
+        const role = profile.exists() ? profile.data().role : null;
 
-        validate(record);
+        canEdit = EDIT_ROLES.includes(role);
 
-        persist([...records.filter(item => item.id !== record.id), record]);
+        $("saveButton").disabled = !canEdit;
 
-        renderRecords();
+        $("connection").textContent = canEdit
+          ? "Signed in. AMC records loaded from Firestore."
+          : "Read-only mode: manager/admin role not verified in users/{uid}.";
+
+        const options = $("customerOptions");
+        options.replaceChildren();
+
+        const customers = await getCustomerList();
+
+        [...customers].forEach(name => options.add(new Option(name, name)));
+
         clearForm();
-
-        $("message").textContent = "AMC record saved in this browser.";
+        await reload();
       } catch (error) {
-        alert(error.message);
+        console.error(error);
+        $("connection").textContent = "Unable to load AMC data: " + error.message;
       }
     });
-
-    $("addEquipment").addEventListener("click", () => addEquipmentRow());
-    $("clearButton").addEventListener("click", clearForm);
-    $("sampleButton").addEventListener("click", loadSample);
-    $("search").addEventListener("input", renderRecords);
-    $("exportButton").addEventListener("click", exportBackup);
-    $("importButton").addEventListener("click", () => $("importFile").click());
-    $("importFile").addEventListener("change", importBackup);
-
-    records = readRecords();
-
-    initCustomerList("customer", "customerOptions");
-
-    clearForm();
-    renderRecords();
 
   </script>
 

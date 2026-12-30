@@ -196,7 +196,16 @@
       background: #f8fafc;
     }
 
-    .history-item p { white-space: pre-wrap; }
+    .history-item p { white-sp    .history-item > p {
+      white-space: normal;
+      margin: 2px 0 6px;
+      line-height: 1.35;
+    }
+
+    .history-item details p {
+      white-space: pre-wrap;
+      margin: 6px 0 0;
+    }ace: pre-wrap; }
 
     /* =========================================================
        7. LIGHTBOX

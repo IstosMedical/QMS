@@ -886,9 +886,14 @@
         item.innerHTML = `
           <strong>${escapeHtml(date)}</strong>
           <p>
+            ${escapeHtml(visit.equipmentName || "Equipment not recorded")}${
+              visit.equipmentModel ? ` (${escapeHtml(visit.equipmentModel)})` : ""
+            }
+          </p>
+          <p>
             ${escapeHtml(visit.hospitalName || "")} |
             ${escapeHtml(visit.engineerName || "")} |
-            ${escapeHtml(visit.instrumentSerial || "")}
+            Serial: ${escapeHtml(visit.instrumentSerial || "")}
           </p>
           <details>
             <summary>Diagnostics</summary>
